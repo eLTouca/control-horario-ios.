@@ -2238,6 +2238,7 @@
     <nav>
       <button class="nav-btn active" data-panel="horas">Horas</button>
       <button class="nav-btn" data-panel="asistencia">Asistencia</button>
+      <button class="nav-btn" data-panel="paternidad">Paternidad</button>
       <button class="nav-btn" data-panel="ubicacion">Ubicación</button>
       <button class="nav-btn" data-panel="nomina">Nómina</button>
       <button class="nav-btn" data-panel="pdf">PDF</button>
@@ -2447,6 +2448,26 @@
         <button id="asist-prev" type="button"></button><button id="asist-next" type="button"></button>
         <span id="asist-vacation-legend"></span>
         <div id="asist-editor"><h3 id="asist-edit-title"></h3><select id="asist-status"><option value="none">Sin marcar</option><option value="attended">Asistencia</option><option value="absent">No asistencia</option><option value="vacation">Vacaciones</option><option value="holiday">Festivo</option></select><input id="asist-hours"><p id="asist-holiday-note"></p><button id="asist-cancel"></button><button id="asist-save"></button></div>
+      </div>
+    </section>
+
+    <section id="panel-paternidad" class="panel">
+      <div class="dashboard-intro"><div><div class="eyebrow">PERMISO POR NACIMIENTO</div><h2>Paternidad</h2><p>Organiza los días y las horas de permiso que vas disfrutando.</p></div></div>
+      <div class="stats" style="grid-template-columns:repeat(2,minmax(0,1fr));">
+        <div class="stat-card"><div class="value" id="paternidad-horas-pendientes">400 h</div><div class="label">Horas pendientes</div></div>
+        <div class="stat-card"><div class="value" id="paternidad-semanas-pendientes">10 sem.</div><div class="label">Semanas pendientes</div></div>
+      </div>
+      <div class="card vacation-range-card vacation-calendar-only">
+        <div class="vacation-range-tools">
+          <div class="vacation-calendar-preview" id="paternidad-calendar-surface" aria-label="Calendario para registrar permiso de paternidad">
+            <div class="vacation-calendar-head"><button type="button" id="paternidad-prev" aria-label="Mes anterior">‹</button><strong id="paternidad-month"></strong><button type="button" id="paternidad-next" aria-label="Mes siguiente">›</button></div>
+            <div class="vacation-calendar-grid" id="paternidad-calendar"></div>
+            <div class="vacation-calendar-legends"><span><i class="vacation-legend-range"></i> Permiso registrado</span></div>
+          </div>
+          <div class="form-group"><label for="paternidad-horas-dia">Horas de permiso por día seleccionado</label><input id="paternidad-horas-dia" type="number" min="0.5" max="8" step="0.5" value="8" inputmode="decimal"></div>
+          <div class="vacation-range-actions"><button type="button" class="btn btn-primary" id="paternidad-clear">Limpiar selección</button><button type="button" class="btn btn-primary" id="paternidad-save" disabled>Guardar permiso</button></div>
+          <p class="vacation-range-note" id="paternidad-note" aria-live="polite">Selecciona un día o un periodo. Por defecto se descuentan 8 horas por cada día laborable; puedes cambiar las horas para registrar reducciones parciales.</p>
+        </div>
       </div>
     </section>
 
@@ -5645,6 +5666,53 @@
       calcularPlanVacaciones();
     });
     calcularPlanVacaciones();
+
+    const PATERNIDAD_KEY='controlPaternidadHoras_v1',PATERNIDAD_TOTAL=400;
+    let paternidadHoras={};try{paternidadHoras=JSON.parse(localStorage.getItem(PATERNIDAD_KEY)||'{}')||{};}catch(_){paternidadHoras={};}
+    let paternidadMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1),paternidadStart='',paternidadEnd='';
+    const paternidadInput=document.getElementById('paternidad-horas-dia');
+    function paternidadTotalUsado(){return Object.values(paternidadHoras).reduce((n,v)=>n+Math.max(0,Number(v)||0),0);}
+    function renderPaternidad(){
+      const grid=document.getElementById('paternidad-calendar'),title=document.getElementById('paternidad-month');if(!grid||!title)return;
+      const y=paternidadMonth.getFullYear(),m=paternidadMonth.getMonth();title.textContent=paternidadMonth.toLocaleDateString('es-ES',{month:'long',year:'numeric'});
+      let html=['L','M','X','J','V','S','D'].map(x=>'<span class="weekday">'+x+'</span>').join('');
+      const offset=(new Date(y,m,1).getDay()+6)%7;for(let i=0;i<offset;i++)html+='<span></span>';
+      for(let d=1;d<=new Date(y,m+1,0).getDate();d++){
+        const iso=y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0'),selected=!!paternidadStart&&!!paternidadEnd&&iso>=paternidadStart&&iso<=paternidadEnd,saved=Number(paternidadHoras[iso])>0;
+        const cls=['day'];if(selected)cls.push('range-day');if(iso===paternidadStart||iso===paternidadEnd)cls.push('range-start','range-end');if(saved)cls.push('range-end');
+        html+='<button type="button" class="'+cls.join(' ')+'" data-paternidad-date="'+iso+'" title="'+(saved?Number(paternidadHoras[iso])+' horas registradas':'Seleccionar día')+'">'+d+(saved?'<small style="display:block;font-size:.55rem">'+formatNum(paternidadHoras[iso],1)+'h</small>':'')+'</button>';
+      }
+      grid.innerHTML=html;
+      grid.querySelectorAll('[data-paternidad-date]').forEach(b=>b.addEventListener('click',()=>{
+        const date=b.dataset.paternidadDate;
+        if(!paternidadStart||paternidadEnd||date<paternidadStart){paternidadStart=date;paternidadEnd='';}else paternidadEnd=date;
+        if(paternidadStart&&!paternidadEnd)paternidadInput.value=String(Number(paternidadHoras[paternidadStart])||8);
+        renderPaternidad();document.getElementById('paternidad-save').disabled=!paternidadStart;
+        document.getElementById('paternidad-note').textContent=paternidadEnd?'Periodo seleccionado: se aplicarán '+(Number(paternidadInput.value)||0)+' h por cada día laborable.':'Día seleccionado. Ajusta las horas y guarda, o selecciona otra fecha para un periodo.';
+      }));
+      const pending=Math.max(0,PATERNIDAD_TOTAL-paternidadTotalUsado());
+      document.getElementById('paternidad-horas-pendientes').textContent=formatNum(pending,1)+' h';
+      document.getElementById('paternidad-semanas-pendientes').textContent=formatNum(pending/40,2)+' sem.';
+    }
+    function moverPaternidadMes(delta){paternidadMonth.setMonth(paternidadMonth.getMonth()+delta);renderPaternidad();}
+    document.getElementById('paternidad-prev').addEventListener('click',()=>moverPaternidadMes(-1));
+    document.getElementById('paternidad-next').addEventListener('click',()=>moverPaternidadMes(1));
+    document.getElementById('paternidad-clear').addEventListener('click',()=>{paternidadStart='';paternidadEnd='';paternidadInput.value='8';document.getElementById('paternidad-save').disabled=true;document.getElementById('paternidad-note').textContent='Selección limpiada. Selecciona un día o un periodo.';renderPaternidad();});
+    document.getElementById('paternidad-save').addEventListener('click',()=>{
+      if(!paternidadStart)return;const hours=Math.max(0,Math.min(8,Number(paternidadInput.value)||0));if(hours<=0){toast('Introduce un número de horas válido.');return;}
+      const end=paternidadEnd||paternidadStart;let saved=0;
+      for(let d=new Date(paternidadStart+'T12:00:00'),fin=new Date(end+'T12:00:00');d<=fin;d.setDate(d.getDate()+1)){
+        if(d.getDay()===0||d.getDay()===6)continue;
+        const iso=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');paternidadHoras[iso]=hours;saved++;
+      }
+      localStorage.setItem(PATERNIDAD_KEY,JSON.stringify(paternidadHoras));paternidadStart='';paternidadEnd='';document.getElementById('paternidad-save').disabled=true;
+      document.getElementById('paternidad-note').textContent='Permiso guardado. Puedes seleccionar otro día o periodo.';renderPaternidad();toast(saved+' día(s) laborable(s) guardados.');
+    });
+    (function(){const surface=document.getElementById('paternidad-calendar-surface');let x=0,y=0,valid=false;
+      surface.addEventListener('touchstart',e=>{if(e.touches.length!==1){valid=false;return;}x=e.touches[0].clientX;y=e.touches[0].clientY;valid=true;},{passive:true});
+      surface.addEventListener('touchend',e=>{if(!valid||e.changedTouches.length!==1)return;valid=false;const dx=e.changedTouches[0].clientX-x,dy=e.changedTouches[0].clientY-y;if(Math.abs(dx)>=45&&Math.abs(dx)>Math.abs(dy)*1.25)moverPaternidadMes(dx<0?1:-1);},{passive:true});
+    })();
+    renderPaternidad();
 
   </script>
 
