@@ -2103,6 +2103,17 @@
     .vacation-range-preview strong{display:block;font-size:1.15rem;line-height:1.35}
     .vacation-range-preview span{display:block;font-size:.68rem;color:var(--text-secondary);line-height:1.25}
     .vacation-range-actions{display:flex;gap:.55rem;align-items:center}
+
+    /* Ajuste final del planificador: campos sin solapamiento y acciones simétricas */
+    .vacation-range-fields{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.65rem;width:100%;min-width:0}
+    .vacation-range-fields label{min-width:0;width:100%;overflow:hidden}
+    .vacation-range-fields input{display:block;box-sizing:border-box;width:100%;max-width:100%;min-width:0}
+    .vacation-range-actions{display:flex;flex-direction:row;align-items:stretch;gap:.65rem;width:100%}
+    .vacation-range-actions .btn{flex:1 1 0;width:0;min-width:0;min-height:46px;height:46px;padding:.65rem .35rem;display:flex;align-items:center;justify-content:center;white-space:nowrap;font-size:.88rem}
+    @media(max-width:420px){
+      .vacation-range-fields{grid-template-columns:minmax(0,1fr);gap:.6rem}
+      .vacation-range-fields input{font-size:16px}
+    }
     .vacation-range-actions .btn{flex:1;min-width:0}
     .vacation-range-actions button:disabled{opacity:.45;cursor:not-allowed}
     .vacation-range-note{margin:.65rem 0 0;font-size:.76rem;line-height:1.4;color:var(--text-secondary)}
