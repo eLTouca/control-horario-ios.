@@ -2348,10 +2348,11 @@
       <div class="card vacation-range-card">
         <div class="vacation-range-title"><span class="vacation-range-icon">🏖️</span><div><h3>Planificar vacaciones</h3><p>Elige las fechas y revisa cuántos días laborables se añadirán antes de guardarlas.</p></div></div>
         <div class="vacation-range-tools" aria-label="Planificación de vacaciones por periodo">
-          <div class="vacation-range-fields">
-            <label>Fecha de inicio<input type="date" id="vacation-range-start"></label>
-            <label>Fecha de fin<input type="date" id="vacation-range-end"></label>
+          <div class="vacation-range-fields" hidden>
+            <input type="date" id="vacation-range-start" aria-hidden="true" tabindex="-1">
+            <input type="date" id="vacation-range-end" aria-hidden="true" tabindex="-1">
           </div>
+          <p class="vacation-range-note">Toca un día para iniciar el periodo y otro para finalizarlo. Puedes cambiar el mes con las flechas.</p>
           <div class="vacation-calendar-preview" aria-label="Vista previa del periodo de vacaciones">
             <div class="vacation-calendar-head"><button type="button" id="vacation-preview-prev" aria-label="Mes anterior">‹</button><strong id="vacation-preview-month">Selecciona las fechas</strong><button type="button" id="vacation-preview-next" aria-label="Mes siguiente">›</button></div>
             <div class="vacation-calendar-grid" id="vacation-preview-calendar"></div>
@@ -5460,9 +5461,8 @@
       const grid=document.getElementById("vacation-preview-calendar");
       const title=document.getElementById("vacation-preview-month");
       if(!grid||!title)return;
-      const start=vacationStartInput.value,end=vacationEndInput.value,anchor=start||end;
-      if(!anchor){title.textContent="Selecciona las fechas";grid.innerHTML="";return;}
-      if(!vacationPreviewMonth){const d=new Date(anchor+"T12:00:00");vacationPreviewMonth=new Date(d.getFullYear(),d.getMonth(),1);}
+      const start=vacationStartInput.value,end=vacationEndInput.value;
+      if(!vacationPreviewMonth){const d=new Date();vacationPreviewMonth=new Date(d.getFullYear(),d.getMonth(),1);}
       const y=vacationPreviewMonth.getFullYear(),m=vacationPreviewMonth.getMonth();
       title.textContent=new Date(y,m,1).toLocaleDateString("es-ES",{month:"long",year:"numeric"});
       const labels=["L","M","X","J","V","S","D"];
@@ -5473,8 +5473,8 @@
       for(let day=1;day<=total;day++){
         const iso=y+"-"+String(m+1).padStart(2,"0")+"-"+String(day).padStart(2,"0");
         const inRange=!!start&&!!end&&end>=start&&iso>=start&&iso<=end;
-        const cls=["day"];if(inRange)cls.push("range-day");if(inRange&&iso===start)cls.push("range-start");if(inRange&&iso===end)cls.push("range-end");
-        html+="<span class=\""+cls.join(" ")+"\">"+day+"</span>";
+        const cls=["day"];if(inRange)cls.push("range-day");if(iso===start)cls.push("range-start");if(iso===end)cls.push("range-end");
+        html+="<button type=\"button\" class=\""+cls.join(" ")+"\" data-vacation-date=\""+iso+"\" aria-label=\""+day+"\">"+day+"</button>";
       }
       grid.innerHTML=html;
     }
@@ -5485,6 +5485,15 @@
     }
     document.getElementById("vacation-preview-prev").addEventListener("click",()=>moveVacationPreviewMonth(-1));
     document.getElementById("vacation-preview-next").addEventListener("click",()=>moveVacationPreviewMonth(1));
+    // Selección directa en el calendario: primer toque = inicio, segundo = fin.
+    document.getElementById("vacation-preview-calendar").addEventListener("click",e=>{
+      const day=e.target.closest("[data-vacation-date]");if(!day)return;
+      const date=day.dataset.vacationDate;
+      if(!vacationStartInput.value||vacationEndInput.value||date<vacationStartInput.value){
+        vacationStartInput.value=date;vacationEndInput.value="";
+      }else{vacationEndInput.value=date;}
+      calcularPlanVacaciones();
+    });
     function calcularPlanVacaciones(){
       const desde=vacationStartInput.value,hasta=vacationEndInput.value;
       const daysEl=document.getElementById('vacation-preview-days');
@@ -5523,6 +5532,7 @@
     vacationEndInput.addEventListener('change',calcularPlanVacaciones);
     document.getElementById('vacation-range-clear').addEventListener('click',()=>{
       vacationStartInput.value='';vacationEndInput.value='';vacationEndInput.min='';
+      vacationPreviewMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);
       calcularPlanVacaciones();
     });
     vacationApplyButton.addEventListener('click',()=>{
