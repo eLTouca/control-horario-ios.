@@ -3193,7 +3193,7 @@
 
       document.addEventListener('touchstart', function(e) {
         // El calendario principal gestiona su propio gesto para cambiar de mes.
-        if (e.target && e.target.closest && e.target.closest('.dashboard-calendar')) {
+        if (e.target && e.target.closest && e.target.closest('.dashboard-calendar, #panel-asistencia .vacation-calendar-preview')) {
           gestoValido = false; restaurarPanel(); return;
         }
         if (document.body.classList.contains('modo-rapido') || e.touches.length !== 1) {
@@ -5520,22 +5520,33 @@
     }
     document.getElementById("vacation-preview-prev").addEventListener("click",()=>moveVacationPreviewMonth(-1));
     document.getElementById("vacation-preview-next").addEventListener("click",()=>moveVacationPreviewMonth(1));
-    // Deslizar horizontalmente cambia de mes, igual que en el calendario principal.
+    // Deslizar horizontalmente sobre el calendario de Asistencia cambia de mes
+    // y evita que el gesto active el cambio general entre pestañas.
     (function(){
-      const surface=document.getElementById("vacation-preview-calendar");
+      const surface=document.querySelector("#panel-asistencia .vacation-calendar-preview");
       if(!surface)return;
-      let startX=0,startY=0;
+      let startX=0,startY=0,gesture=false,horizontal=false;
       surface.addEventListener("touchstart",e=>{
-        if(e.touches.length!==1)return;
+        if(e.touches.length!==1){gesture=false;return;}
         startX=e.touches[0].clientX;startY=e.touches[0].clientY;
-      },{passive:true});
+        gesture=true;horizontal=false;
+      },{passive:true,capture:true});
+      surface.addEventListener("touchmove",e=>{
+        if(!gesture||e.touches.length!==1)return;
+        const dx=e.touches[0].clientX-startX,dy=e.touches[0].clientY-startY;
+        if(!horizontal&&Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)*1.25)horizontal=true;
+        if(horizontal){e.stopPropagation();if(e.cancelable)e.preventDefault();}
+      },{passive:false,capture:true});
       surface.addEventListener("touchend",e=>{
-        if(!startX||!e.changedTouches.length)return;
+        if(!gesture)return;
+        gesture=false;
+        if(!horizontal||!e.changedTouches||e.changedTouches.length!==1)return;
         const dx=e.changedTouches[0].clientX-startX,dy=e.changedTouches[0].clientY-startY;
-        if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.25)moveVacationPreviewMonth(dx<0?1:-1);
-        startX=0;startY=0;
-      },{passive:true});
-      surface.addEventListener("touchcancel",()=>{startX=0;startY=0;},{passive:true});
+        if(Math.abs(dx)>=45&&Math.abs(dx)>Math.abs(dy)*1.25){
+          e.stopPropagation();moveVacationPreviewMonth(dx<0?1:-1);
+        }
+      },{passive:true,capture:true});
+      surface.addEventListener("touchcancel",()=>{gesture=false;horizontal=false;},{passive:true,capture:true});
     })();
     // Selección directa en el calendario: primer toque = inicio, segundo = fin.
     document.getElementById("vacation-preview-calendar").addEventListener("click",e=>{
