@@ -5694,7 +5694,7 @@
       const pending=Math.max(0,paternidadTotalHoras-paternidadTotalUsado());
       document.getElementById('paternidad-horas-pendientes').textContent=formatNum(pending,1)+' h';
       const weeksInput=document.getElementById('paternidad-semanas-manual');
-      if(document.activeElement!==weeksInput)weeksInput.value=formatNum(pending/40,2);
+      weeksInput.value=formatNum(pending/40,2);
     }
     function moverPaternidadMes(delta){paternidadMonth.setMonth(paternidadMonth.getMonth()+delta);renderPaternidad();}
     document.getElementById('paternidad-semanas-manual').addEventListener('change',e=>{
