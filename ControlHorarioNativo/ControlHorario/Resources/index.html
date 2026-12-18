@@ -1936,6 +1936,21 @@
     }
     .vacation-calendar-grid>button[data-vacation-date]{appearance:none;-webkit-appearance:none;cursor:pointer}
     .vacation-calendar-grid>button[data-vacation-date]:focus-visible{outline:2px solid var(--vacation-border,#a78bfa);outline-offset:1px}
+
+    /* Calendario de paternidad: mismas dimensiones para todas las casillas */
+    .vacation-calendar-grid>button[data-paternidad-date]{
+      box-sizing:border-box;width:100%;min-width:0;min-height:0;aspect-ratio:1/1;
+      display:grid;place-items:center;margin:0;padding:0;border:0;border-radius:8px;
+      font:inherit;font-size:.82rem;line-height:1;color:var(--text);background:transparent;
+      appearance:none;-webkit-appearance:none;cursor:pointer
+    }
+    .vacation-calendar-grid>button[data-paternidad-date].range-day{background:rgba(167,139,250,.22)}
+    .vacation-calendar-grid>button[data-paternidad-date].range-start,
+    .vacation-calendar-grid>button[data-paternidad-date].range-end{background:var(--vacation-border,#a78bfa);color:#fff;font-weight:800;border-radius:8px;box-shadow:0 2px 7px rgba(124,58,237,.22)}
+    .vacation-calendar-grid>button[data-paternidad-date]:focus-visible{outline:2px solid var(--vacation-border,#a78bfa);outline-offset:1px}
+    #panel-paternidad .vacation-range-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem;width:100%}
+    #panel-paternidad .vacation-range-actions .btn{box-sizing:border-box;width:100%;min-width:0;min-height:54px;height:54px;padding:.7rem .4rem;display:flex;align-items:center;justify-content:center;white-space:normal;font-size:.95rem;line-height:1.15}
+
     .vacation-calendar-grid>button.range-day{background:rgba(167,139,250,.22)}
     .vacation-calendar-grid>button.range-start,
     .vacation-calendar-grid>button.range-end{background:var(--vacation-border,#a78bfa);color:#fff;font-weight:800;border-radius:8px;box-shadow:0 2px 7px rgba(124,58,237,.22)}
