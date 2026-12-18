@@ -2455,7 +2455,7 @@
       <div class="dashboard-intro"><div><div class="eyebrow">PERMISO POR NACIMIENTO</div><h2>Paternidad</h2><p>Organiza los días y las horas de permiso que vas disfrutando.</p></div></div>
       <div class="stats" style="grid-template-columns:repeat(2,minmax(0,1fr));">
         <div class="stat-card"><div class="value" id="paternidad-horas-pendientes">400 h</div><div class="label">Horas pendientes</div></div>
-        <div class="stat-card"><div class="value" id="paternidad-semanas-pendientes">10 sem.</div><div class="label">Semanas pendientes</div></div>
+        <div class="stat-card"><div class="label">Semanas pendientes (editable)</div><input id="paternidad-semanas-manual" type="number" min="0" max="52" step="0.25" value="10" inputmode="decimal" aria-label="Semanas pendientes de paternidad" style="width:100%;font-size:1.35rem;font-weight:700;text-align:center;border:1px solid var(--border);border-radius:10px;padding:.45rem;background:var(--card);color:var(--text)"></div>
       </div>
       <div class="card vacation-range-card vacation-calendar-only">
         <div class="vacation-range-tools">
@@ -5667,7 +5667,8 @@
     });
     calcularPlanVacaciones();
 
-    const PATERNIDAD_KEY='controlPaternidadHoras_v1',PATERNIDAD_TOTAL=400;
+    const PATERNIDAD_KEY='controlPaternidadHoras_v1',PATERNIDAD_CONFIG_KEY='controlPaternidadConfig_v1';
+    let paternidadTotalHoras=400;try{const cfg=JSON.parse(localStorage.getItem(PATERNIDAD_CONFIG_KEY)||'{}');if(Number.isFinite(Number(cfg.totalHoras))&&Number(cfg.totalHoras)>=0)paternidadTotalHoras=Number(cfg.totalHoras);}catch(_){}
     let paternidadHoras={};try{paternidadHoras=JSON.parse(localStorage.getItem(PATERNIDAD_KEY)||'{}')||{};}catch(_){paternidadHoras={};}
     let paternidadMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1),paternidadStart='',paternidadEnd='';
     const paternidadInput=document.getElementById('paternidad-horas-dia');
@@ -5690,11 +5691,21 @@
         renderPaternidad();document.getElementById('paternidad-save').disabled=!paternidadStart;
         document.getElementById('paternidad-note').textContent=paternidadEnd?'Periodo seleccionado: se aplicarán '+(Number(paternidadInput.value)||0)+' h por cada día laborable.':'Día seleccionado. Ajusta las horas y guarda, o selecciona otra fecha para un periodo.';
       }));
-      const pending=Math.max(0,PATERNIDAD_TOTAL-paternidadTotalUsado());
+      const pending=Math.max(0,paternidadTotalHoras-paternidadTotalUsado());
       document.getElementById('paternidad-horas-pendientes').textContent=formatNum(pending,1)+' h';
-      document.getElementById('paternidad-semanas-pendientes').textContent=formatNum(pending/40,2)+' sem.';
+      const weeksInput=document.getElementById('paternidad-semanas-manual');
+      if(document.activeElement!==weeksInput)weeksInput.value=formatNum(pending/40,2);
     }
     function moverPaternidadMes(delta){paternidadMonth.setMonth(paternidadMonth.getMonth()+delta);renderPaternidad();}
+    document.getElementById('paternidad-semanas-manual').addEventListener('change',e=>{
+      const weeks=Math.max(0,Math.min(52,Number(e.target.value)||0));
+      const hoursUsed=paternidadTotalUsado();
+      paternidadTotalHoras=hoursUsed+weeks*40;
+      localStorage.setItem(PATERNIDAD_CONFIG_KEY,JSON.stringify({totalHoras:paternidadTotalHoras}));
+      e.target.value=formatNum(weeks,2);
+      renderPaternidad();
+      toast('Semanas pendientes actualizadas.');
+    });
     document.getElementById('paternidad-prev').addEventListener('click',()=>moverPaternidadMes(-1));
     document.getElementById('paternidad-next').addEventListener('click',()=>moverPaternidadMes(1));
     document.getElementById('paternidad-clear').addEventListener('click',()=>{paternidadStart='';paternidadEnd='';paternidadInput.value='8';document.getElementById('paternidad-save').disabled=true;document.getElementById('paternidad-note').textContent='Selección limpiada. Selecciona un día o un periodo.';renderPaternidad();});
