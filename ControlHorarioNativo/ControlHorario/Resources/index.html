@@ -5369,6 +5369,15 @@
     const vacationPicker=document.getElementById('config-vacation-color');
     if(vacationPicker) vacationPicker.addEventListener('input',e=>{config.vacationColor=e.target.value;saveConfig();actualizarColorVacaciones();});
 
+    // Recalcular disfrutadas y pendientes desde los días de vacaciones guardados.
+    function limpiarResumenVacacionesManual(years){
+      [...new Set(years)].forEach(year=>{
+        const key='controlAsistenciaResumenManual_'+year;
+        let data={};try{data=JSON.parse(localStorage.getItem(key)||'{}')||{};}catch(_){data={};}
+        delete data.used;delete data.pending;
+        localStorage.setItem(key,JSON.stringify(data));
+      });
+    }
     function renderAsistencia() {
       const yearSelect = document.getElementById('asist-year-select');
       if (!yearSelect) return;
@@ -5480,7 +5489,9 @@
       const horas=Math.max(0,Math.min(24,Number(document.getElementById('asist-hours').value)||0));
       if(estado==='none') delete asistencias[asistFechaEditando];
       else asistencias[asistFechaEditando]={estado,horas:estado==='attended'?horas:0, ...(estado==='vacation'||estado==='holiday'?{origen:'manual'}:{})};
-      saveAsistencias(); const f=asistFechaEditando; asistFechaEditando=null;
+      const f=asistFechaEditando;
+      limpiarResumenVacacionesManual([Number(f.slice(0,4))]);
+      saveAsistencias(); asistFechaEditando=null;
       document.getElementById('asist-editor').hidden=true; renderAsistencia();
       toast('Asistencia guardada · '+formatFecha(f));
     });
@@ -5613,6 +5624,7 @@
       const plan=calcularPlanVacaciones();
       if(!plan.valido||!plan.laborables)return;
       let marcados=0;
+      const yearsWithVacations=new Set();
       for(let d=new Date(plan.desde+'T12:00:00'),fin=new Date(plan.hasta+'T12:00:00');d<=fin;d.setDate(d.getDate()+1)){
         const dow=d.getDay();
         const fecha=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -5620,9 +5632,11 @@
         if(dow===0||dow===6||festivoAsistencia(fecha)||anterior.estado==='holiday')continue;
         if(anterior.estado&&anterior.estado!=='vacation')continue;
         asistencias[fecha]={...anterior,estado:'vacation',horas:0,origen:'rango-vacaciones'};
+        yearsWithVacations.add(Number(fecha.slice(0,4)));
         marcados++;
       }
       if(marcados){
+        limpiarResumenVacacionesManual(yearsWithVacations);
         saveAsistencias();renderDashboardCalendar();
         if(document.getElementById('panel-asistencia')?.classList.contains('active'))renderAsistencia();
         vacationRangeNote.textContent='¡Listo! Se han guardado '+marcados+' días laborables como vacaciones. Puedes planificar otro periodo cuando quieras.';
