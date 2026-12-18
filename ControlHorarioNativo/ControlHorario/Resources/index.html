@@ -5716,7 +5716,7 @@
       const pending=Math.max(0,paternidadTotalHoras-paternidadTotalUsado());
       document.getElementById('paternidad-horas-pendientes').textContent=formatNum(pending,1)+' h';
       const weeksInput=document.getElementById('paternidad-semanas-manual');
-      weeksInput.value=formatNum(pending/40,2);
+      weeksInput.value=(pending/40).toFixed(2);
     }
     function moverPaternidadMes(delta){paternidadMonth.setMonth(paternidadMonth.getMonth()+delta);renderPaternidad();}
     document.getElementById('paternidad-semanas-manual').addEventListener('change',e=>{
@@ -5724,7 +5724,7 @@
       const hoursUsed=paternidadTotalUsado();
       paternidadTotalHoras=hoursUsed+weeks*40;
       localStorage.setItem(PATERNIDAD_CONFIG_KEY,JSON.stringify({totalHoras:paternidadTotalHoras}));
-      e.target.value=formatNum(weeks,2);
+      e.target.value=weeks.toFixed(2);
       renderPaternidad();
       toast('Semanas pendientes actualizadas.');
     });
