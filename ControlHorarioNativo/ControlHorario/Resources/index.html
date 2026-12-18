@@ -384,6 +384,12 @@
     .btn-sm { padding: 0.35rem 0.7rem; font-size: 0.8rem; border-radius: 8px; }
 
 
+    .periodo-banner-main { min-width:0; flex:1; }
+    .periodo-cycle-row { display:flex; align-items:center; gap:.3rem; min-width:0; }
+    .periodo-cycle-btn { flex:0 0 26px; width:26px; height:25px; padding:0; border:1px solid rgba(255,255,255,.28); border-radius:7px; background:rgba(255,255,255,.10); color:inherit; font:inherit; font-size:1.05rem; line-height:1; cursor:pointer; opacity:.82; }
+    .periodo-cycle-btn:hover { background:rgba(255,255,255,.2); opacity:1; }
+    .periodo-cycle-btn:disabled { opacity:.28; cursor:default; }
+    .periodo-cycle-row .rango { flex:1; min-width:0; }
     .periodo-banner {
       cursor: pointer;
       -webkit-tap-highlight-color: transparent;
@@ -1904,12 +1910,49 @@
     .dashboard-cal-navigation .cal-nav-btn { width:30px; height:30px; border-radius:8px; font-size:1rem; }
     .dashboard-cal-navigation > span { min-width:92px; text-align:center; white-space:nowrap; color:var(--text-secondary); font-size:.72rem; font-weight:700; }
     .dashboard-cal-grid { gap:4px; }
+    .vacation-range-tools { display:grid; gap:.65rem; margin:.2rem 0 1rem; padding:.8rem; border:1px solid var(--border); border-radius:14px; background:var(--bg); }
+    .vacation-range-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.65rem; }
+    .vacation-range-fields label { display:grid; gap:.25rem; color:var(--text-secondary); font-size:.75rem; font-weight:700; }
+    .vacation-range-fields input { width:100%; min-width:0; border:1px solid var(--border); border-radius:9px; padding:.55rem; background:var(--card); color:var(--text); font:inherit; }
+    #vacation-range-apply { width:100%; }
+    .vacation-range-tools .note { font-size:.72rem; color:var(--text-secondary); }
+    .vacation-range-card { margin:.85rem 0; }
+    .vacation-range-title { display:flex; align-items:center; gap:.75rem; margin-bottom:.75rem; }
+    .vacation-range-title h3 { margin:0; font-size:1rem; }
+    .vacation-range-title p { margin:.2rem 0 0; color:var(--text-secondary); font-size:.76rem; line-height:1.4; }
+    .vacation-range-icon { display:grid; place-items:center; flex:0 0 42px; width:42px; height:42px; border-radius:12px; background:rgba(167,139,250,.16); font-size:1.25rem; }
+    .vacation-range-tools { display:grid; gap:.75rem; margin:0; padding:0; border:0; border-radius:0; background:transparent; }
+    .vacation-range-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.75rem; }
+    .vacation-range-fields label { display:grid; gap:.35rem; min-width:0; color:var(--text-secondary); font-size:.75rem; font-weight:700; }
+    .vacation-range-fields input { box-sizing:border-box; width:100%; min-width:0; min-height:44px; border:1px solid var(--border); border-radius:11px; padding:.55rem .6rem; background:var(--card); color:var(--text); font:inherit; }
+    #vacation-range-apply { width:100%; min-height:44px; }
+    .vacation-range-tools .note { margin:0; font-size:.72rem; line-height:1.45; color:var(--text-secondary); }
+    .heat-day { aspect-ratio:1/1; height:auto; min-height:0; box-sizing:border-box; }
+    .asist-day { aspect-ratio:1/1; min-height:0; box-sizing:border-box; }
+    .asist-grid { align-items:stretch; }
+    .asist-weekday { display:flex; align-items:center; justify-content:center; min-width:0; }
+    @media(max-width:380px) { .vacation-range-fields { gap:.5rem; } .vacation-range-fields input { padding:.45rem; font-size:.78rem; } .heat-day { border-radius:7px; } .asist-day { border-radius:8px; } }
+    .asist-stats-heading { display:flex; align-items:center; justify-content:space-between; gap:.75rem; margin:.9rem 0 .25rem; }
+    .asist-stats-heading h3 { font-size:1rem; }
+    .asist-stats-heading label { display:flex; align-items:center; gap:.4rem; color:var(--text-secondary); font-size:.75rem; font-weight:700; }
+    .asist-stats-heading select { border:1px solid var(--border); border-radius:8px; padding:.4rem .55rem; background:var(--card); color:var(--text); font:inherit; }
+    .asist-summary { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.65rem; margin:.8rem 0 1rem; }
+    .asist-stat { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:.9rem; min-width:0; }
+    .asist-stat small { display:block; color:var(--text-secondary); font-size:.76rem; margin-bottom:.3rem; }
+    .asist-stat strong { font-size:1.35rem; letter-spacing:-.04em; font-variant-numeric:tabular-nums; }
+    .asist-stat.extra { grid-column:1/-1; }
+    @media(min-width:520px) { .asist-summary { grid-template-columns:repeat(3,minmax(0,1fr)); } .asist-stat.extra { grid-column:auto; } }
     .heat-day { width:100%; min-width:0; height:43px; border:1px solid #e2e8f0; border-radius:8px; background:#f1f5f9; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:1px; padding:1px; font-family:inherit; font-size:.76rem; font-weight:600; color:#334155; }
     .heat-day small { font-size:.56rem; font-weight:700; }
     .heat-day.level-1 { background:#e0e7ff; border-color:#c7d2fe; color:#4338ca; }
     .heat-day.level-2 { background:#c7d2fe; border-color:#a5b4fc; color:#3730a3; }
     .heat-day.level-3 { background:#818cf8; border-color:#6366f1; color:white; }
     .heat-day.level-4 { background:#4f46e5; border-color:#4338ca; color:white; }
+    /* El color interior sigue indicando las horas extra; el perímetro indica asistencia. */
+    .heat-day.attendance-attended { box-shadow:inset 0 0 0 2px #16a34a; }
+    .heat-day.attendance-absent { box-shadow:inset 0 0 0 2px #dc2626; }
+    .heat-day.attendance-vacation { box-shadow:inset 0 0 0 2px var(--vacation-border, #a78bfa); }
+    .heat-day.attendance-holiday { box-shadow:inset 0 0 0 2px #f59e0b; }
     .heat-day.today { outline:2px solid #0f172a; outline-offset:1px; }
     .evolution-card { padding:1rem; }
     .line-chart { width:100%; min-height:150px; }
@@ -1952,16 +1995,195 @@
     .day-edit-actions { display:flex; align-items:center; gap:.45rem; margin-top:1.2rem; }
     .day-edit-actions span { flex:1; }
     @media(max-width:420px) { .progress-ring { width:132px;height:132px;flex-basis:132px; } .progress-content { gap:.85rem; } .progress-ring-center strong {font-size:1.3rem;} .heat-day {height:39px;} .day-edit-actions {flex-wrap:wrap;} .day-edit-actions span {display:none;} }
-</style>
+
+
+    /* Tema oscuro moderno: conserva la identidad visual y mejora el contraste. */
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --primary: #818cf8;
+      --primary-dark: #6366f1;
+      --primary-soft: #252b4b;
+      --accent: #38bdf8;
+      --success: #34d399;
+      --success-soft: #12382f;
+      --danger: #fb7185;
+      --danger-soft: #40202b;
+      --warning: #fbbf24;
+      --bg: #0b1120;
+      --bg-pattern: #151e30;
+      --card: #151f31;
+      --text: #e5edf8;
+      --text-secondary: #a2b0c4;
+      --muted: #8493aa;
+      --border: #29364b;
+      --shadow: 0 1px 3px rgba(0,0,0,.25), 0 8px 24px rgba(0,0,0,.18);
+      --shadow-lg: 0 4px 8px rgba(0,0,0,.25), 0 16px 40px rgba(0,0,0,.28);
+    }
+    html[data-theme="dark"] body {
+      background-color: var(--bg);
+      background-image: radial-gradient(ellipse 100% 80% at 0% 0%, rgba(99,102,241,.13), transparent 50%), radial-gradient(ellipse 80% 60% at 100% 0%, rgba(14,165,233,.08), transparent 45%);
+      color: var(--text);
+    }
+    html[data-theme="dark"] header { background: rgba(15,23,42,.88); box-shadow: 0 1px 0 rgba(0,0,0,.25); }
+    html[data-theme="dark"] nav button:hover,
+    html[data-theme="dark"] nav button.active { background: #26334a; color: #c7d2fe; }
+    html[data-theme="dark"] .card,
+    html[data-theme="dark"] .chart-card,
+    html[data-theme="dark"] .progress-card,
+    html[data-theme="dark"] .stat-card,
+    html[data-theme="dark"] .day-edit-sheet,
+    html[data-theme="dark"] .modal-content,
+    html[data-theme="dark"] .calendar-card { background: var(--card); color: var(--text); border-color: var(--border); }
+    html[data-theme="dark"] input,
+    html[data-theme="dark"] select,
+    html[data-theme="dark"] textarea { background-color: #0e1728 !important; color: var(--text) !important; border-color: var(--border) !important; color-scheme: dark; }
+    html[data-theme="dark"] input::placeholder,
+    html[data-theme="dark"] textarea::placeholder { color: #8291a8; }
+    html[data-theme="dark"] .periodo-banner { background: linear-gradient(135deg,#252b63,#173b59); border-color: #3b4782; }
+    html[data-theme="dark"] .btn-outline { background: #1c2940; color: #dbeafe; border-color: #40516c; }
+    html[data-theme="dark"] .btn-outline:hover { background: #293953; }
+    html[data-theme="dark"] .day-edit-modal { background: rgba(0,0,0,.76); }
+    html[data-theme="dark"] .day-edit-sheet > input { background: #0e1728; color: var(--text); }
+    html[data-theme="dark"] .cal-day.today { background: #26334a; }
+    html[data-theme="dark"] .btn-hora.menos { background: #3b2b24; border-color: #654632; }
+    html[data-theme="dark"] .toast { background: #26334a; color: var(--text); }
+    html[data-theme="dark"] .periodo-cycle-btn { color: #e0e7ff; }
+
+
+/* Nueva pestaña Asistencia */
+.asist-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem;margin:0 0 1rem}
+.asist-stat{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:.9rem;min-width:0}
+.asist-stat small{display:block;color:var(--text-secondary);font-size:.76rem;margin-bottom:.3rem}
+.asist-stat strong{font-size:1.45rem;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.asist-stat.extra{grid-column:1/-1}
+.asist-calendar{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:1rem}
+.asist-cal-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.8rem}
+.asist-cal-head h3{margin:0;font-size:1rem}
+.asist-cal-nav{display:flex;align-items:center;gap:.55rem}
+.asist-cal-nav button{width:34px;height:34px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);font-size:1.25rem}
+.asist-cal-nav strong{min-width:116px;text-align:center;font-size:.9rem}
+.asist-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.asist-weekday{text-align:center;color:var(--text-secondary);font-size:.68rem;font-weight:700;padding:.35rem 0}
+.asist-day{min-height:48px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:3px;position:relative}
+.asist-day .day-num{font-size:.82rem;font-weight:700}.asist-day .day-hours{font-size:.58rem;opacity:.85}
+.asist-day.attended{background:#dcfce7;border-color:#86efac;color:#166534}.asist-day.absent{background:#fee2e2;border-color:#fca5a5;color:#991b1b}
+.asist-day.vacation{background:var(--vacation-bg,#ddd6fe);border-color:var(--vacation-border,#a78bfa);color:var(--vacation-text,#5b21b6)}
+.asist-day.holiday{background:#fef3c7!important;border-color:#fbbf24!important;color:#92400e!important}
+.asist-day.today{outline:2px solid var(--accent);outline-offset:1px}.asist-day.empty{visibility:hidden}
+.asist-legend{display:flex;flex-wrap:wrap;gap:.7rem;margin-top:.85rem;font-size:.72rem;color:var(--text-secondary)}
+.asist-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.asist-editor{margin-top:1rem}.asist-editor[hidden]{display:none}
+.asist-editor .form-row{margin-bottom:.75rem}
+.asist-year{display:flex;align-items:center;gap:.55rem;margin-bottom:.9rem}.asist-year label{font-size:.85rem;font-weight:650}.asist-year select{max-width:125px}
+@media(max-width:360px){.asist-day{min-height:42px}.asist-cal-head{align-items:flex-start}.asist-cal-nav strong{min-width:96px}}
+
+
+    /* Planificador de vacaciones: Desde y Hasta en paralelo, sin solaparse */
+    .vacation-range-fields {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
+      gap: .65rem;
+      width: 100%;
+      min-width: 0;
+    }
+    .vacation-range-fields label {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: .35rem;
+      min-width: 0;
+      width: 100%;
+      overflow: hidden;
+    }
+    .vacation-range-fields input {
+      display: block;
+      box-sizing: border-box;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      min-height: 46px;
+      padding: .45rem .35rem;
+      font-size: 16px;
+    }
+
+/* Resumen anual editable: controles alineados y legibles */
+.asist-summary-edit{display:block;width:100%;max-width:100%;box-sizing:border-box;margin:.35rem 0 0;padding:.45rem .35rem;border:1px solid var(--border,rgba(148,163,184,.35));border-radius:9px;background:var(--input-bg,rgba(127,127,127,.08));color:inherit;font:inherit;font-size:1.05rem;font-weight:700;text-align:center;min-width:0}
+.asist-summary-edit:focus{outline:2px solid var(--accent,#7c8cff);outline-offset:1px}
+
+/* Configuración anual compacta: dos campos en paralelo sin solaparse */
+.annual-config-card { margin-top: .65rem; padding: .85rem; }
+.annual-config-card > h3 { margin: 0 0 .65rem; font-size: .98rem; }
+.annual-config-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .65rem;
+  align-items: end;
+  width: 100%;
+}
+.annual-config-fields .form-group {
+  min-width: 0; width: 100%; max-width: none !important; margin: 0 !important;
+}
+.annual-config-fields label {
+  display: block; min-height: 2.35em; margin-bottom: .3rem;
+  font-size: .76rem; line-height: 1.2; overflow-wrap: anywhere;
+}
+.annual-config-fields input {
+  display: block; box-sizing: border-box; width: 100%; min-width: 0;
+  min-height: 40px; padding: .45rem .55rem; font-size: .95rem;
+}
+.annual-config-card > .note { margin: .45rem 0 0; font-size: .72rem; line-height: 1.35; }
+
+    /* Ajustes: nombre PDF y empresa en una fila compacta */
+    #panel-ajustes .settings-defaults-row,
+    #panel-configuracion .settings-defaults-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: .65rem;
+      align-items: end;
+      width: 100%;
+      margin-bottom: .8rem;
+    }
+    .settings-defaults-row .form-group {
+      min-width: 0;
+      width: 100%;
+      flex: initial;
+    }
+    .settings-defaults-row .form-group label {
+      font-size: .61rem;
+      line-height: 1.25;
+      letter-spacing: .035em;
+      margin-bottom: .3rem;
+      min-height: 1.55em;
+    }
+    .settings-defaults-row .form-group input {
+      box-sizing: border-box;
+      display: block;
+      width: 100%;
+      min-width: 0;
+      min-height: 38px;
+      height: 38px;
+      padding: .45rem .55rem;
+      font-size: .8rem;
+      border-radius: 9px;
+    }
+    @media (max-width: 600px) {
+      .settings-defaults-row { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: .5rem !important; }
+      .settings-defaults-row .form-group { min-width: 0 !important; }
+      .settings-defaults-row .form-group input { font-size: .75rem; padding-left: .45rem; padding-right: .45rem; }
+    }
+
+    .dashboard-calendar { touch-action: pan-y; }
+  </style>
 
 
 </head>
 <body>
   <header>
     <h1><span class="logo-icon">⏱</span> Control de Horas Extras</h1>
-    <p>Registro · PDF · Nómina</p>
+    <p>Asistencia · Registro · PDF · Nómina</p>
     <nav>
       <button class="nav-btn active" data-panel="horas">Horas</button>
+      <button class="nav-btn" data-panel="asistencia">Asistencia</button>
       <button class="nav-btn" data-panel="ubicacion">Ubicación</button>
       <button class="nav-btn" data-panel="nomina">Nómina</button>
       <button class="nav-btn" data-panel="pdf">PDF</button>
@@ -1981,10 +2203,14 @@
 
       </div>
       <div class="periodo-banner" id="periodo-banner" role="button" tabindex="0" aria-label="Generar y compartir resumen PDF del periodo de horas extras" title="Pulsa para generar y compartir el resumen PDF">
-        <div>
+        <div class="periodo-banner-main">
           <div class="titulo">Periodo de horas extras</div>
-          <div class="rango" id="periodo-banner-rango">—</div>
-          <small style="display:block;margin-top:3px;color:var(--text-secondary);font-size:0.72rem;">Pulsa aquí para generar y compartir el PDF</small>
+          <div class="periodo-cycle-row">
+            <button type="button" class="periodo-cycle-btn" id="periodo-cycle-prev" aria-label="Ciclo anterior" title="Ciclo anterior">‹</button>
+            <div class="rango" id="periodo-banner-rango">—</div>
+            <button type="button" class="periodo-cycle-btn" id="periodo-cycle-next" aria-label="Ciclo siguiente" title="Ciclo siguiente">›</button>
+          </div>
+          <small style="display:block;margin-top:3px;color:var(--text-secondary);font-size:0.72rem;" id="periodo-banner-ayuda">Pulsa aquí para generar y compartir el PDF</small>
         </div>
         <div class="badge-h" id="periodo-banner-horas">0 h</div>
       </div>
@@ -2096,6 +2322,69 @@
         <div id="lista-horas">
           <div class="empty">No hay horas registradas todavía.</div>
         </div>
+      </div>
+    </section>
+
+
+    <!-- PANEL ASISTENCIA: solo ajustes -->
+    <section id="panel-asistencia" class="panel">
+      <div class="dashboard-intro"><div><div class="eyebrow">CONFIGURACIÓN</div><h2>Asistencia</h2><p>Configura tus vacaciones y el objetivo anual de horas trabajadas. Los registros diarios se editan desde el calendario único de Horas.</p></div></div>
+      <div class="card vacation-range-card">
+        <div class="vacation-range-title"><span class="vacation-range-icon">🏖️</span><div><h3>Planificar vacaciones</h3><p>Selecciona un periodo completo, aunque abarque varios meses o años.</p></div></div>
+        <div class="vacation-range-tools" aria-label="Selección de vacaciones por rango">
+          <div class="vacation-range-fields">
+            <label>Desde <input type="date" id="vacation-range-start"></label>
+            <label>Hasta <input type="date" id="vacation-range-end"></label>
+          </div>
+          <button type="button" class="btn btn-outline" id="vacation-range-apply">Marcar rango como vacaciones</button>
+          <p class="note" id="vacation-range-note">Puedes elegir fechas de distintos meses o años. Se omiten sábados, domingos y festivos.</p>
+        </div>
+      </div>
+      <div class="asist-stats-heading"><h3>Resumen anual</h3><label for="asist-year-select">Año <select id="asist-year-select"></select></label></div>
+      <div class="asist-summary" aria-label="Estadísticas anuales de asistencia">
+        <div class="asist-stat"><small>Días totales de asistencia</small><input class="asist-summary-edit" id="asist-total-days" type="number" min="0" max="366" step="0.5" value="0" aria-label="Días totales de asistencia"></div>
+        <div class="asist-stat"><small>Horas totales trabajadas</small><input class="asist-summary-edit" id="asist-total-hours" type="number" min="0" max="8784" step="0.5" value="0" aria-label="Horas totales trabajadas"></div>
+        <div class="asist-stat"><small>Objetivo anual · convenio</small><input class="asist-summary-edit" id="asist-target" type="number" min="0" max="3000" step="1" value="1736" aria-label="Objetivo anual"></div>
+        <div class="asist-stat"><small>Horas pendientes del objetivo</small><input class="asist-summary-edit" id="asist-remaining" type="number" min="0" max="8784" step="0.5" value="1736" aria-label="Horas pendientes del objetivo"></div>
+        <div class="asist-stat"><small>Vacaciones disfrutadas</small><input class="asist-summary-edit" id="asist-vacation-used" type="number" min="0" max="366" step="1" value="0" aria-label="Vacaciones disfrutadas"></div>
+        <div class="asist-stat"><small>Vacaciones pendientes</small><input class="asist-summary-edit" id="asist-vacation-pending" type="number" min="0" max="60" step="1" value="22" aria-label="Vacaciones pendientes"></div>
+        <div class="asist-stat extra"><small>Horas extra acumuladas en el año</small><input class="asist-summary-edit" id="asist-extra-hours" type="number" min="0" max="8784" step="0.5" value="0" aria-label="Horas extra acumuladas"></div>
+      </div>
+      <div class="card annual-config-card">
+        <h3>Objetivo y vacaciones</h3>
+        <div class="annual-config-fields">
+          <div class="form-group">
+            <label for="asist-vacation-entitlement">Vacaciones al año (días)</label>
+            <input id="asist-vacation-entitlement" type="number" min="0" max="60" step="1" inputmode="numeric" value="22" />
+          </div>
+          <div class="form-group">
+            <label for="asist-annual-target-input">Objetivo anual (horas)</label>
+            <input id="asist-annual-target-input" type="number" min="0" max="3000" step="1" inputmode="numeric" value="1736" />
+          </div>
+        </div>
+        <p class="note">Las vacaciones pendientes descuentan únicamente días laborables. Sábados, domingos y festivos no se descuentan.</p>
+      </div>
+      <div class="card" style="border:2px solid #a78bfa;background:linear-gradient(145deg,rgba(167,139,250,.12),var(--card) 58%);">
+        <h2 style="display:flex;align-items:center;gap:.5rem;">🏖️ Color de vacaciones</h2>
+        <p class="note" style="margin-bottom:.8rem;">Este color se aplicará únicamente a los días que marques como <strong>Vacaciones</strong> en el calendario de Asistencia. No cambia los colores de asistencia, ausencias ni festivos.</p>
+        <div class="form-row" style="align-items:center;">
+          <div class="form-group" style="max-width:180px;">
+            <label for="config-vacation-color">Color para los días de vacaciones</label>
+            <input type="color" id="config-vacation-color" value="#a78bfa" style="height:48px;padding:4px;cursor:pointer;" />
+          </div>
+          <div class="form-group" style="flex:1;min-width:130px;">
+            <label>Vista previa en el calendario</label>
+            <div id="vacation-color-preview" style="display:flex;align-items:center;justify-content:center;min-height:44px;border:1px solid #a78bfa;border-radius:12px;background:#a78bfa;color:#3b0764;font-weight:750;">Vacaciones</div>
+          </div>
+        </div>
+        <p class="note">Elige el tono que prefieras. Se guarda automáticamente al cambiarlo.</p>
+      </div>
+
+      <div hidden aria-hidden="true">
+        <strong id="asist-month-title"></strong><div id="asist-calendar-grid"></div>
+        <button id="asist-prev" type="button"></button><button id="asist-next" type="button"></button>
+        <span id="asist-vacation-legend"></span>
+        <div id="asist-editor"><h3 id="asist-edit-title"></h3><select id="asist-status"><option value="none">Sin marcar</option><option value="attended">Asistencia</option><option value="absent">No asistencia</option><option value="vacation">Vacaciones</option><option value="holiday">Festivo</option></select><input id="asist-hours"><p id="asist-holiday-note"></p><button id="asist-cancel"></button><button id="asist-save"></button></div>
       </div>
     </section>
 
@@ -2418,7 +2707,18 @@
             <div class="rango">Todo el potencial de Control Horario, directamente en tu muñeca.</div>
           </div>
         </div>
+        <h3 style="font-size:.9rem;margin:1rem 0 .55rem;">Apariencia</h3>
         <div class="form-row">
+          <div class="form-group">
+            <label for="config-tema">Versión moderna</label>
+            <select id="config-tema" aria-label="Apariencia de la aplicación">
+              <option value="light">Claro</option>
+              <option value="dark">Oscuro</option>
+            </select>
+            <p class="note">Cambia los colores de la aplicación. Tu elección se guarda automáticamente.</p>
+          </div>
+        </div>
+        <div class="form-row settings-defaults-row">
           <div class="form-group">
             <label for="config-nombre">Nombre por defecto (PDF)</label>
             <input type="text" id="config-nombre" placeholder="Tu nombre" />
@@ -2443,6 +2743,7 @@
         <button class="btn btn-primary" id="btn-guardar-config">Guardar configuración</button>
       </div>
 
+
       <div class="card">
         <h2>🗑️ Datos</h2>
         <p class="note" style="margin-bottom: 1rem;">Guarda y recupera una copia de tus registros y configuración.</p>
@@ -2463,6 +2764,14 @@
           <input id="day-edit-hours" type="number" min="0" max="24" step="0.25" inputmode="decimal" placeholder="0">
           <label for="day-edit-concept">Concepto (opcional)</label>
           <input id="day-edit-concept" type="text" placeholder="Ej. Trabajo fuera de horario">
+          <div class="day-attendance-edit" style="margin-top:1rem;padding-top:1rem;border-top:1px solid var(--border)">
+            <h4 style="margin:0 0 .65rem">Asistencia y vacaciones</h4>
+            <label for="day-edit-attendance">Estado del día</label>
+            <select id="day-edit-attendance"><option value="none">Sin marcar</option><option value="attended">Asistencia</option><option value="absent">No asistencia</option><option value="vacation">Vacaciones</option><option value="holiday">Festivo</option></select>
+            <label for="day-edit-worked" style="margin-top:.65rem">Horas trabajadas</label>
+            <input id="day-edit-worked" type="number" min="0" max="24" step="0.25" inputmode="decimal" placeholder="0">
+            <p class="note" style="margin:.45rem 0 0">Las horas extra y las horas trabajadas son registros independientes. El relleno muestra las horas extra y el borde el estado de asistencia.</p>
+          </div>
           <div class="day-edit-actions"><button type="button" class="btn btn-danger" id="day-edit-delete">Eliminar</button><span></span><button type="button" class="btn btn-outline" id="day-edit-cancel">Cancelar</button><button type="button" class="btn btn-primary" id="day-edit-save">Guardar</button></div>
         </div>
       </div>
@@ -2475,12 +2784,20 @@
     const CONFIG_KEY = 'controlHorasConfig_v1';
 
     let registros = [];
+    const ASISTENCIA_KEY = 'controlAsistencia_v1';
+    let asistencias = {};
+    // Evita consultar las constantes de festivos antes de su inicialización.
+    let asistenciaFestivosReady = false;
+    let asistYear = new Date().getFullYear();
+    let asistMonth = new Date().getMonth();
+    let asistFechaEditando = null;
     let config = {
       nombre: '',
       empresa: '',
       periodoInicio: 21,
       periodoFin: 20,
       objetivoHoras: 40,
+      vacationColor: '#a78bfa',
       precioHora: 23.93,
       sueldoBase: 1860.37,
       nominaPagas: 14,
@@ -2514,6 +2831,13 @@
       enFranjaExtra: false
     };
 
+    function aplicarTema(tema) {
+      const oscuro = tema === 'dark';
+      document.documentElement.setAttribute('data-theme', oscuro ? 'dark' : 'light');
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) metaTheme.setAttribute('content', oscuro ? '#0b1120' : '#4f46e5');
+    }
+
     function loadData() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -2527,6 +2851,8 @@
           config = { ...config, ...parsed, geo: { ...config.geo, ...(parsed.geo || {}) } };
         }
       } catch {}
+      try { asistencias = JSON.parse(localStorage.getItem(ASISTENCIA_KEY) || '{}') || {}; } catch { asistencias = {}; }
+      aplicarTema(config.tema || 'light');
 
       try {
         const rawG = localStorage.getItem(GEO_STATE_KEY);
@@ -2546,7 +2872,7 @@
         if (window.webkit?.messageHandlers?.backup) {
           window.webkit.messageHandlers.backup.postMessage({
             action: 'update',
-            data: JSON.stringify({ registros, config })
+            data: JSON.stringify({ registros, config, asistencias })
           });
         }
       }, 600);
@@ -2679,6 +3005,9 @@
       document.getElementById('day-edit-title').textContent = (r ? 'Editar ' : 'Añadir horas · ') + formatFecha(fecha);
       document.getElementById('day-edit-hours').value = r ? r.horas : '';
       document.getElementById('day-edit-concept').value = r ? (r.concepto || '') : '';
+      const a = asistencias[fecha] || {};
+      document.getElementById('day-edit-attendance').value = a.estado || 'none';
+      document.getElementById('day-edit-worked').value = a.estado === 'attended' ? (Number(a.horas)>0 ? a.horas : 8) : (Number(a.horas)||0);
       document.getElementById('day-edit-delete').style.display = r ? 'inline-flex' : 'none';
       document.getElementById('day-edit-modal').hidden = false;
       document.getElementById('day-edit-hours').focus({ preventScroll: true });
@@ -2701,14 +3030,21 @@
       if (horas <= 0) { if (idx >= 0) registros.splice(idx,1); }
       else if (idx >= 0) registros[idx] = { fecha, horas, concepto };
       else registros.push({ fecha, horas, concepto });
-      saveData(); actualizarStats(); renderLista(); renderCalendario(); cerrarEditorDia();
+      const estadoAsistencia = document.getElementById('day-edit-attendance').value;
+      const horasTrabajadas = Math.max(0, Math.min(24, Number(document.getElementById('day-edit-worked').value)||0));
+      if (estadoAsistencia === 'none') delete asistencias[fecha];
+      else asistencias[fecha] = { ...(asistencias[fecha]||{}), estado: estadoAsistencia, horas: estadoAsistencia === 'attended' ? horasTrabajadas : 0, origen: 'manual' };
+      saveAsistencias();
+      saveData(); actualizarStats(); renderLista(); renderCalendario(); renderDashboardCalendar();
+      if (document.getElementById('panel-asistencia')?.classList.contains('active')) renderAsistencia();
+      cerrarEditorDia();
       toast(horas > 0 ? 'Horas guardadas para ' + formatFecha(fecha) : 'Día actualizado');
     });
     document.getElementById('day-edit-delete').addEventListener('click', () => {
       const fecha = window.fechaEditandoCalendario;
       if (!fecha) return;
       registros = registros.filter(r => r.fecha !== fecha);
-      saveData(); actualizarStats(); renderLista(); renderCalendario(); cerrarEditorDia();
+      saveData(); actualizarStats(); renderLista(); renderCalendario(); renderDashboardCalendar(); cerrarEditorDia();
       toast('Registro eliminado');
     });
 
@@ -2722,6 +3058,44 @@
 
     document.getElementById('dashboard-cal-prev').addEventListener('click', () => cambiarMesCalendario(-1));
     document.getElementById('dashboard-cal-next').addEventListener('click', () => cambiarMesCalendario(1));
+
+    // Deslizar horizontalmente sobre el calendario principal cambia de mes,
+    // sin activar la navegación general entre pestañas.
+    (function() {
+      const calendario = document.querySelector('.dashboard-calendar');
+      if (!calendario) return;
+      let inicioX = 0, inicioY = 0, gesto = false, horizontal = false;
+      calendario.addEventListener('touchstart', function(e) {
+        if (e.touches.length !== 1) { gesto = false; return; }
+        inicioX = e.touches[0].clientX;
+        inicioY = e.touches[0].clientY;
+        gesto = true;
+        horizontal = false;
+      }, { passive: true, capture: true });
+      calendario.addEventListener('touchmove', function(e) {
+        if (!gesto || e.touches.length !== 1) return;
+        const dx = e.touches[0].clientX - inicioX;
+        const dy = e.touches[0].clientY - inicioY;
+        if (!horizontal && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.25) horizontal = true;
+        if (horizontal) {
+          // Evita que el gesto llegue al detector global de cambio de pestaña.
+          e.stopPropagation();
+          if (e.cancelable) e.preventDefault();
+        }
+      }, { passive: false, capture: true });
+      calendario.addEventListener('touchend', function(e) {
+        if (!gesto) return;
+        gesto = false;
+        if (!horizontal || !e.changedTouches || e.changedTouches.length !== 1) return;
+        const dx = e.changedTouches[0].clientX - inicioX;
+        const dy = e.changedTouches[0].clientY - inicioY;
+        if (Math.abs(dx) >= 45 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+          e.stopPropagation();
+          cambiarMesCalendario(dx < 0 ? 1 : -1);
+        }
+      }, { passive: true, capture: true });
+      calendario.addEventListener('touchcancel', function() { gesto = false; horizontal = false; }, { passive: true, capture: true });
+    })();
 
     // ========== DESLIZAMIENTO FLUIDO ENTRE PESTAÑAS ==========
     (function() {
@@ -2757,6 +3131,10 @@
       }
 
       document.addEventListener('touchstart', function(e) {
+        // El calendario principal gestiona su propio gesto para cambiar de mes.
+        if (e.target && e.target.closest && e.target.closest('.dashboard-calendar')) {
+          gestoValido = false; restaurarPanel(); return;
+        }
         if (document.body.classList.contains('modo-rapido') || e.touches.length !== 1) {
           gestoValido = false; return;
         }
@@ -2848,6 +3226,52 @@
       }, { passive: true });
     })();
 
+    // Deslizar el dedo por la barra selecciona la pestaña que queda debajo.
+    // La barra conserva su scroll horizontal nativo; solo se cambia de panel
+    // al levantar el dedo, evitando saltos mientras se recorre la barra.
+    (function() {
+      const nav = document.querySelector('header nav');
+      if (!nav) return;
+      let activo = false, inicioX = 0, inicioY = 0, seDeslizo = false, destino = null;
+      let bloquearClickBarraHasta = 0;
+      function botonBajoDedo(touch) {
+        const el = document.elementFromPoint(touch.clientX, touch.clientY);
+        const boton = el && el.closest ? el.closest('header nav .nav-btn') : null;
+        return boton && nav.contains(boton) ? boton : null;
+      }
+      nav.addEventListener('touchstart', function(e) {
+        if (e.touches.length !== 1) { activo = false; return; }
+        const t = e.touches[0];
+        if (!botonBajoDedo(t)) { activo = false; return; }
+        activo = true; seDeslizo = false; destino = null;
+        inicioX = t.clientX; inicioY = t.clientY;
+      }, { passive: true });
+      nav.addEventListener('touchmove', function(e) {
+        if (!activo || e.touches.length !== 1) return;
+        const t = e.touches[0];
+        if (Math.abs(t.clientX - inicioX) > 9 || Math.abs(t.clientY - inicioY) > 9) seDeslizo = true;
+        if (seDeslizo) destino = botonBajoDedo(t);
+      }, { passive: true });
+      nav.addEventListener('touchend', function(e) {
+        if (!activo) return;
+        activo = false;
+        if (!seDeslizo) return;
+        // Incluye la posición final por si el último touchmove no se notificó.
+        const t = e.changedTouches && e.changedTouches[0];
+        if (t) destino = botonBajoDedo(t) || destino;
+        if (destino) {
+          bloquearClickBarraHasta = Date.now() + 500;
+          destino.click();
+        }
+      }, { passive: true });
+      nav.addEventListener('touchcancel', function() { activo = false; destino = null; }, { passive: true });
+      nav.addEventListener('click', function(e) {
+        if (Date.now() < bloquearClickBarraHasta && e.isTrusted) {
+          e.preventDefault(); e.stopImmediatePropagation();
+        }
+      }, true);
+    })();
+
     // ========== NAVEGACIÓN ==========
     document.querySelectorAll('.nav-btn').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -2900,9 +3324,14 @@
           document.getElementById('config-empresa').value = config.empresa || '';
           document.getElementById('config-periodo-inicio').value = config.periodoInicio || 21;
           document.getElementById('config-periodo-fin').value = config.periodoFin || 20;
+          document.getElementById('config-tema').value = config.tema || 'light';
+          actualizarColorVacaciones();
         }
         if (btn.dataset.panel === 'calendario') {
           renderCalendario();
+        }
+        if (btn.dataset.panel === 'asistencia') {
+          renderAsistencia();
         }
       });
     });
@@ -2947,7 +3376,12 @@
         const fecha = prefix + '-' + String(day).padStart(2,'0');
         const h = map[fecha] || 0;
         const level = h <= 0 ? 0 : h < 2 ? 1 : h < 4 ? 2 : h < 6 ? 3 : 4;
-        html += '<button type="button" class="heat-day level-' + level + (fecha === hoy() ? ' today' : '') + '" data-fecha="' + fecha + '" aria-label="' + formatFecha(fecha) + ': ' + formatNum(h,1) + ' horas"><span>' + day + '</span>' + (h > 0 ? '<small>' + formatNum(h, h % 1 ? 1 : 0) + 'h</small>' : '') + '</button>';
+        const asistencia = asistencias[fecha] || {}; const festivo = asistenciaFestivosReady ? festivoAsistencia(fecha) : '';
+        const borde = asistencia.estado === 'attended' ? ' attendance-attended' : asistencia.estado === 'absent' ? ' attendance-absent' : asistencia.estado === 'vacation' ? ' attendance-vacation' : '';
+        const bordeFestivo = (asistencia.estado === 'holiday' || festivo) ? ' attendance-holiday' : '';
+        const estiloBorde = asistencia.estado === 'vacation' ? ' style="--vacation-border:' + colorVacaciones() + '"' : '';
+        const estadoTexto = asistencia.estado === 'attended' ? 'Asistencia' : asistencia.estado === 'absent' ? 'No asistencia' : asistencia.estado === 'vacation' ? 'Vacaciones' : (asistencia.estado === 'holiday' || festivo) ? 'Festivo' : 'Sin marcar';
+        html += '<button type="button" class="heat-day level-' + level + borde + bordeFestivo + (fecha === hoy() ? ' today' : '') + '"' + estiloBorde + ' data-fecha="' + fecha + '" aria-label="' + formatFecha(fecha) + ': ' + estadoTexto + ', ' + formatNum(h,1) + ' horas extra"><span>' + day + '</span>' + (h > 0 ? '<small>' + formatNum(h, h % 1 ? 1 : 0) + 'h</small>' : '') + '</button>';
       }
       grid.innerHTML = html;
       grid.querySelectorAll('button[data-fecha]').forEach(btn => btn.addEventListener('click', () => abrirEditorDia(btn.dataset.fecha)));
@@ -3048,7 +3482,7 @@
       const ahora = new Date();
       const iniSem = getInicioSemana(ahora);
       const finSem = getFinSemana(ahora);
-      const { desde, hasta } = getPeriodo20();
+      const { desde, hasta } = getPeriodo20(periodoDashboardOffset);
 
       const delPeriodo = registros.filter(r => r.fecha >= desde && r.fecha <= hasta);
       const horasPeriodo = delPeriodo.reduce((s, r) => s + r.horas, 0);
@@ -3071,6 +3505,12 @@
       const bannerHoras = document.getElementById('periodo-banner-horas');
       if (bannerRango) bannerRango.textContent = formatFecha(desde) + '  →  ' + formatFecha(hasta);
       if (bannerHoras) bannerHoras.textContent = formatNum(horasPeriodo, 1) + ' h';
+      const ayudaPeriodo = document.getElementById('periodo-banner-ayuda');
+      if (ayudaPeriodo) ayudaPeriodo.textContent = periodoDashboardOffset === 0
+        ? 'Pulsa aquí para generar y compartir el PDF'
+        : (periodoDashboardOffset < 0 ? 'Ciclo anterior · pulsa para generar el PDF' : 'Ciclo siguiente · pulsa para generar el PDF');
+      const btnNext = document.getElementById('periodo-cycle-next');
+      if (btnNext) btnNext.disabled = periodoDashboardOffset >= 0;
 
       renderChartPeriodo(desde, hasta);
     }
@@ -3737,7 +4177,7 @@
     });
 
     function generarPdfPeriodoActual() {
-      const { desde, hasta } = getPeriodo20();
+      const { desde, hasta } = getPeriodo20(periodoDashboardOffset);
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
       document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
       const navPdf = document.querySelector('.nav-btn[data-panel="pdf"]');
@@ -3758,6 +4198,19 @@
       enviarPdfAIOS(result.doc, result.nombreArchivo, 'preview');
       toast('Resumen del periodo listo. Pulsa Compartir para enviarlo.');
     }
+
+    const periodoCyclePrev = document.getElementById('periodo-cycle-prev');
+    const periodoCycleNext = document.getElementById('periodo-cycle-next');
+    const cambiarCicloDashboard = delta => {
+      periodoDashboardOffset = Math.min(0, periodoDashboardOffset + delta);
+      actualizarStats();
+    };
+    if (periodoCyclePrev) periodoCyclePrev.addEventListener('click', event => {
+      event.preventDefault(); event.stopPropagation(); cambiarCicloDashboard(-1);
+    });
+    if (periodoCycleNext) periodoCycleNext.addEventListener('click', event => {
+      event.preventDefault(); event.stopPropagation(); cambiarCicloDashboard(1);
+    });
 
     const periodoBanner = document.getElementById('periodo-banner');
     if (periodoBanner) {
@@ -3803,16 +4256,20 @@
       return new Date(anio, mes, Math.min(dia, ultimoDia));
     }
 
-    function getPeriodo20() {
+    let periodoDashboardOffset = 0;
+
+    function getPeriodo20(offset = 0) {
       const hoyD = new Date();
       const inicioDia = Math.max(1, Math.min(31, Number(config.periodoInicio) || 21));
       const finDia = Math.max(1, Math.min(31, Number(config.periodoFin) || 20));
       let anioFin = hoyD.getFullYear();
       let mesFin = hoyD.getMonth();
       const finEsteMes = crearFechaPeriodo(anioFin, mesFin, finDia);
-      if (hoyD > finEsteMes) {
+      // El ciclo cambia al día siguiente del cierre, no durante el propio día de cierre.
+      if (hoyD.getDate() > finEsteMes.getDate()) {
         mesFin++;
       }
+      mesFin += Number(offset) || 0;
       const cruzaMes = inicioDia > finDia;
       const fin = crearFechaPeriodo(anioFin, mesFin, finDia);
       const ini = crearFechaPeriodo(anioFin, mesFin - (cruzaMes ? 1 : 0), inicioDia);
@@ -4250,6 +4707,7 @@
       const inside = dist <= (g.radio || 150);
 
       if (inside && !geoState.inside) {
+        marcarAsistenciaPorUbicacion(Date.now());
         geoState.inside = true;
         geoState.lastTick = Date.now();
         saveGeoState();
@@ -4414,6 +4872,7 @@
       // No reiniciar lastTick al reabrir: así se recupera todo el intervalo
       // aunque iOS haya suspendido la WebView durante horas.
       if (state === 'state-inside') {
+        marcarAsistenciaPorUbicacion(eventTime);
         // If the app was relaunched while already inside, account for the
         // elapsed interval before updating the last processed timestamp.
         if (geoState.inside && geoState.lastTick) {
@@ -4431,6 +4890,7 @@
         saveGeoState();
         sincronizarHorasExtraRegistro(hoyFecha(new Date(eventTime)));
       } else if (state === 'enter' && !geoState.inside) {
+        marcarAsistenciaPorUbicacion(eventTime);
         prepararDiaGeo(hoyFecha(new Date(eventTime)));
         geoState.inside = true;
         geoState.lastTick = eventTime;
@@ -4535,6 +4995,13 @@
     }
 
     // ========== CONFIG ==========
+    document.getElementById('config-tema').addEventListener('change', (event) => {
+      config.tema = event.target.value === 'dark' ? 'dark' : 'light';
+      aplicarTema(config.tema);
+      saveConfig();
+      toast(config.tema === 'dark' ? 'Versión oscura activada' : 'Versión clara activada');
+    });
+
     document.getElementById('btn-guardar-config').addEventListener('click', () => {
       config.nombre = document.getElementById('config-nombre').value.trim();
       config.empresa = document.getElementById('config-empresa').value.trim();
@@ -4556,7 +5023,7 @@
     });
 
     document.getElementById('btn-exportar').addEventListener('click', () => {
-      const data = JSON.stringify({ registros, config }, null, 2);
+      const data = JSON.stringify({ registros, config, asistencias }, null, 2);
       if (window.webkit?.messageHandlers?.backup) {
         window.webkit.messageHandlers.backup.postMessage({ action: 'confirm', data });
         return;
@@ -4582,6 +5049,7 @@
           const data = JSON.parse(reader.result);
           if (data.registros) registros = data.registros;
           if (data.config) config = { ...config, ...data.config };
+          if (data.asistencias && typeof data.asistencias === 'object') { asistencias = data.asistencias; localStorage.setItem(ASISTENCIA_KEY, JSON.stringify(asistencias)); }
           saveData();
           saveConfig();
           actualizarStats();
@@ -4769,6 +5237,249 @@
     if ('serviceWorker' in navigator && window.isSecureContext) {
       navigator.serviceWorker.register('./sw.js').catch(err => console.warn('PWA: no se pudo registrar el modo offline', err));
     }
+
+
+    // ========== ASISTENCIA ANUAL (almacenamiento independiente) ==========
+    const FESTIVOS_NACIONALES = [
+      ['01-01','Año Nuevo'],['01-06','Epifanía del Señor'],['05-01','Fiesta del Trabajo'],
+      ['08-15','Asunción de la Virgen'],['10-12','Fiesta Nacional de España'],['11-01','Todos los Santos'],
+      ['12-06','Día de la Constitución'],['12-08','Inmaculada Concepción'],['12-25','Navidad']
+    ];
+    // Calendario laboral de Galicia y festivos locales de Cambados.
+    // Fechas locales 2026 publicadas en el DOG: 16 de febrero y 11 de julio.
+    const FESTIVOS_GALICIA = [['03-19','San José'],['04-02','Jueves Santo'],['06-24','San Juan'],['07-25','Día Nacional de Galicia']];
+    const FESTIVOS_CAMBADOS = {
+      2026: [['02-16','Lunes de Carnaval · festivo local de Cambados'],['07-11','San Benito · festivo local de Cambados']]
+    };
+    asistenciaFestivosReady = true;
+    // Reaplica los bordes de festivo cuando ya están disponibles los calendarios laborales.
+    renderDashboardCalendar();
+    function fechaPascua(year) {
+      const a=year%19,b=Math.floor(year/100),c=year%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),month=Math.floor((h+l-7*m+114)/31),day=((h+l-7*m+114)%31)+1;
+      return new Date(year,month-1,day);
+    }
+    function festivoAsistencia(fecha) {
+      const md = fecha.slice(5); const y = Number(fecha.slice(0,4));
+      const easter=fechaPascua(y); const jueves=new Date(easter); jueves.setDate(jueves.getDate()-3); const viernes=new Date(easter); viernes.setDate(viernes.getDate()-2);
+      const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+      const moviles=[[iso(jueves),'Jueves Santo'],[iso(viernes),'Viernes Santo']];
+      const locales = FESTIVOS_CAMBADOS[y] || [];
+      const found = FESTIVOS_NACIONALES.concat(FESTIVOS_GALICIA, moviles.map(x=>[x[0].slice(5),x[1]]), locales).find(x => x[0] === md);
+      return found ? found[1] : '';
+    }
+    function saveAsistencias() {
+      localStorage.setItem(ASISTENCIA_KEY, JSON.stringify(asistencias));
+      scheduleBackupUpdate();
+    }
+    // La geovalla de Ubicación es la fuente de asistencia: al detectar
+    // entrada en el centro guardamos el día automáticamente, incluso con la app cerrada.
+    function fechaLocalDesdeTimestamp(timestamp) {
+      const d = new Date(Number(timestamp) || Date.now());
+      return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    }
+    function marcarAsistenciaPorUbicacion(timestamp) {
+      const fecha = fechaLocalDesdeTimestamp(timestamp);
+      const anterior = asistencias[fecha] || {};
+      // No sobrescribir horas ni correcciones manuales: solo asegurar el estado asistido.
+      asistencias[fecha] = {...anterior, estado:'attended', horas:(Number(anterior.horas)>0 ? Number(anterior.horas) : 8), origen:'ubicacion'};
+      saveAsistencias();
+      if (typeof asistYear !== 'undefined' && asistYear === Number(fecha.slice(0,4))) renderAsistencia();
+      toast('Asistencia registrada automáticamente · '+formatFecha(fecha));
+    }
+
+    function colorVacaciones() {
+      const c=String(config.vacationColor||'#a78bfa');
+      return /^#[0-9a-fA-F]{6}$/.test(c) ? c : '#a78bfa';
+    }
+    function colorTextoVacaciones(hex) {
+      const n=parseInt(hex.slice(1),16), r=(n>>16)&255, g=(n>>8)&255, b=n&255;
+      return (0.299*r+0.587*g+0.114*b)>150 ? '#242038' : '#ffffff';
+    }
+    function actualizarColorVacaciones() {
+      const c=colorVacaciones(); const preview=document.getElementById('vacation-color-preview');
+      const picker=document.getElementById('config-vacation-color');
+      if(picker) picker.value=c;
+      if(preview){preview.style.background=c;preview.style.borderColor=c;preview.style.color=colorTextoVacaciones(c);}
+      const legend=document.getElementById('asist-vacation-legend'); if(legend) legend.style.background=c;
+      if(document.getElementById('panel-asistencia')?.classList.contains('active')) renderAsistencia();
+      renderDashboardCalendar();
+    }
+    const vacationPicker=document.getElementById('config-vacation-color');
+    if(vacationPicker) vacationPicker.addEventListener('input',e=>{config.vacationColor=e.target.value;saveConfig();actualizarColorVacaciones();});
+
+    function renderAsistencia() {
+      const yearSelect = document.getElementById('asist-year-select');
+      if (!yearSelect) return;
+      if (!yearSelect.options.length) {
+        const now = new Date().getFullYear();
+        for (let y=now-10; y<=now+5; y++) { const o=document.createElement('option'); o.value=y; o.textContent=y; yearSelect.appendChild(o); }
+      }
+      yearSelect.value = String(asistYear);
+      document.getElementById('asist-month-title').textContent = MESES[asistMonth] + ' ' + asistYear;
+      const grid = document.getElementById('asist-calendar-grid');
+      const days = new Date(asistYear,asistMonth+1,0).getDate();
+      let dow = new Date(asistYear,asistMonth,1).getDay()-1; if(dow<0)dow=6;
+      let html = DIAS_SEM.map(d=>`<div class="asist-weekday">${d}</div>`).join('');
+      for(let i=0;i<dow;i++) html += '<div class="asist-day empty"></div>';
+      for(let d=1;d<=days;d++){
+        const f=asistYear+'-'+String(asistMonth+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+        const a=asistencias[f] || {}; const holiday=festivoAsistencia(f); let cls='asist-day';
+        if(a.estado==='attended') cls+=' attended'; else if(a.estado==='absent') cls+=' absent'; else if(a.estado==='vacation') cls+=' vacation';
+        if(holiday || a.estado==='holiday') cls+=' holiday';
+         if(f===hoy()) cls+=' today';
+        const h=a.estado==='attended' && Number(a.horas)>0 ? `<span class="day-hours">${formatNum(Number(a.horas),1)}h</span>` : '';
+        const vacStyle = a.estado==='vacation' ? ` style="background:${colorVacaciones()};border-color:${colorVacaciones()};color:${colorTextoVacaciones(colorVacaciones())}"` : '';
+        html += `<button type="button" class="${cls}"${vacStyle} data-asist-date="${f}" title="${holiday ? holiday+' · ' : ''}${a.estado==='attended'?'Asistencia':a.estado==='absent'?'No asistencia':a.estado==='vacation'?'Vacaciones':a.estado==='holiday'?'Festivo':'Sin marcar'}"><span class="day-num">${d}</span>${h}</button>`;
+      }
+      grid.innerHTML=html;
+      grid.querySelectorAll('[data-asist-date]').forEach(b=>b.addEventListener('click',()=>abrirEditorAsistencia(b.dataset.asistDate)));
+      const prefix=String(asistYear)+'-';
+      const yearRows=Object.entries(asistencias).filter(([f,a])=>f.startsWith(prefix)&&a.estado==='attended');
+      const totalDays=yearRows.length;
+      // La geovalla puede registrar la asistencia sin conocer la duración.
+      // En esos registros antiguos/automáticos con 0 horas aplicamos 8 h por defecto,
+      // coherente con la jornada habitual y con el valor inicial del editor; sigue siendo editable.
+      const totalHours=yearRows.reduce((n,[f,a])=>{
+        const guardadas=Number(a.horas);
+        const horas=Number.isFinite(guardadas) && guardadas>0 ? guardadas : 8;
+        return n+Math.max(0,Math.min(24,horas));
+      },0);
+      const vacationRows=Object.entries(asistencias).filter(([f,a])=>{
+        if(!f.startsWith(prefix)||a.estado!=='vacation')return false;
+        const d=new Date(f+'T12:00:00');
+        return d.getDay()!==0 && d.getDay()!==6 && !festivoAsistencia(f) && a.estado!=='holiday';
+      });
+      const vacationUsed=vacationRows.length;
+      const entitlementInput=document.getElementById('asist-vacation-entitlement');
+      const entitlementKey='controlAsistenciaVacacionesAnuales_'+asistYear;
+      if(entitlementInput){
+        const saved=localStorage.getItem(entitlementKey);
+        entitlementInput.value=saved===null?'22':saved;
+      }
+      const vacationEntitlement=Math.max(0,Math.min(60,Number(entitlementInput?.value)||0));
+      const vacationPending=Math.max(0,vacationEntitlement-vacationUsed);
+      const extra=registros.filter(r=>r.fecha.startsWith(prefix)).reduce((n,r)=>n+(Number(r.horas)||0),0);
+      const objetivo=Math.max(0,Number(config.objetivoAnualAsistencia ?? 1736));
+      const targetInput=document.getElementById('asist-annual-target-input');
+      if(targetInput && document.activeElement!==targetInput)targetInput.value=String(objetivo);
+      const summaryKey='controlAsistenciaResumenManual_'+asistYear;
+      let manual={};try{manual=JSON.parse(localStorage.getItem(summaryKey)||'{}')||{};}catch(_){manual={};}
+      const base={days:totalDays,hours:totalHours,target:objetivo,remaining:Math.max(0,objetivo-totalHours),used:vacationUsed,pending:vacationPending,extra};
+      const vals={...base,...manual};
+      const put=(id,v)=>{const el=document.getElementById(id);if(el && document.activeElement!==el)el.value=String(Math.round((Number(v)||0)*10)/10);};
+      put('asist-total-days',vals.days);put('asist-total-hours',vals.hours);put('asist-target',vals.target);put('asist-remaining',vals.remaining);put('asist-vacation-used',vals.used);put('asist-vacation-pending',vals.pending);put('asist-extra-hours',vals.extra);
+    }
+    function abrirEditorAsistencia(fecha){
+      asistFechaEditando=fecha; const a=asistencias[fecha]||{}; const fest=festivoAsistencia(fecha);
+      document.getElementById('asist-edit-title').textContent='Asistencia · '+formatFecha(fecha);
+      document.getElementById('asist-status').value=a.estado||'none';
+      document.getElementById('asist-hours').value=a.estado==='attended' ? (Number(a.horas)>0 ? a.horas : 8) : 0;
+      document.getElementById('asist-holiday-note').textContent=fest ? 'Festivo: '+fest+'. El día seguirá apareciendo en amarillo aunque registres asistencia.' : '';
+      document.getElementById('asist-editor').hidden=false;
+      document.getElementById('asist-editor').scrollIntoView({behavior:'smooth',block:'nearest'});
+    }
+    // Edición manual del resumen anual con actualización automática de los campos relacionados.
+    document.querySelectorAll('.asist-summary-edit').forEach(el=>el.addEventListener('change',()=>{
+      const year=asistYear, key='controlAsistenciaResumenManual_'+year;
+      let data={};try{data=JSON.parse(localStorage.getItem(key)||'{}')||{};}catch(_){data={};}
+      const num=id=>Math.max(0,Number(document.getElementById(id).value)||0);
+      const id=el.id;
+      if(id==='asist-total-days'){data.days=num(id);data.hours=Math.round(data.days*8*10)/10;}
+      else if(id==='asist-total-hours'){data.hours=num(id);data.days=Math.round((data.hours/8)*10)/10;}
+      else if(id==='asist-target'){data.target=Math.min(3000,num(id));data.remaining=Math.max(0,data.target-num('asist-total-hours'));config.objetivoAnualAsistencia=data.target;saveConfig();}
+      else if(id==='asist-remaining'){data.remaining=num(id);data.target=Math.min(3000,num('asist-total-hours')+data.remaining);config.objetivoAnualAsistencia=data.target;saveConfig();}
+      else if(id==='asist-vacation-used'){data.used=Math.min(366,Math.round(num(id)));data.pending=Math.max(0,(Number(document.getElementById('asist-vacation-entitlement').value)||22)-data.used);}
+      else if(id==='asist-vacation-pending'){data.pending=Math.min(60,Math.round(num(id)));data.used=Math.max(0,(Number(document.getElementById('asist-vacation-entitlement').value)||22)-data.pending);}
+      else if(id==='asist-extra-hours'){data.extra=Math.min(8784,num(id));}
+      localStorage.setItem(key,JSON.stringify(data));
+      renderAsistencia();
+    }));
+    const vacationEntitlementInput=document.getElementById('asist-vacation-entitlement');
+    if(vacationEntitlementInput) vacationEntitlementInput.addEventListener('change',e=>{
+      const value=Math.max(0,Math.min(60,Math.round(Number(e.target.value)||0)));
+      e.target.value=String(value);
+      localStorage.setItem('controlAsistenciaVacacionesAnuales_'+asistYear,String(value));
+      renderAsistencia();
+    });
+    document.getElementById('asist-annual-target-input').addEventListener('change',e=>{
+      config.objetivoAnualAsistencia=Math.max(0,Math.min(3000,Math.round(Number(e.target.value)||0)));
+      saveConfig();renderAsistencia();
+    });
+    document.getElementById('asist-year-select').addEventListener('change',e=>{asistYear=Number(e.target.value);renderAsistencia();});
+    document.getElementById('asist-prev').addEventListener('click',()=>{if(--asistMonth<0){asistMonth=11;asistYear--;}renderAsistencia();});
+    document.getElementById('asist-next').addEventListener('click',()=>{if(++asistMonth>11){asistMonth=0;asistYear++;}renderAsistencia();});
+    document.getElementById('asist-cancel').addEventListener('click',()=>{asistFechaEditando=null;document.getElementById('asist-editor').hidden=true;});
+    document.getElementById('asist-save').addEventListener('click',()=>{
+      if(!asistFechaEditando)return;
+      const estado=document.getElementById('asist-status').value;
+      const horas=Math.max(0,Math.min(24,Number(document.getElementById('asist-hours').value)||0));
+      if(estado==='none') delete asistencias[asistFechaEditando];
+      else asistencias[asistFechaEditando]={estado,horas:estado==='attended'?horas:0, ...(estado==='vacation'||estado==='holiday'?{origen:'manual'}:{})};
+      saveAsistencias(); const f=asistFechaEditando; asistFechaEditando=null;
+      document.getElementById('asist-editor').hidden=true; renderAsistencia();
+      toast('Asistencia guardada · '+formatFecha(f));
+    });
+    document.getElementById('asist-status').addEventListener('change',e=>{
+      const h=document.getElementById('asist-hours'); if(e.target.value==='attended' && Number(h.value)<=0)h.value=8; if(e.target.value!=='attended')h.value=0;
+    });
+
+
+    // Flujo automático: al elegir "Desde", pasa directamente a "Hasta".
+    const vacationStartInput = document.getElementById('vacation-range-start');
+    const vacationEndInput = document.getElementById('vacation-range-end');
+    const vacationRangeNote = document.getElementById('vacation-range-note');
+
+    vacationStartInput.addEventListener('change', () => {
+      const startValue = vacationStartInput.value;
+      if (!startValue) return;
+
+      vacationEndInput.min = startValue;
+      if (vacationEndInput.value && vacationEndInput.value < startValue) {
+        vacationEndInput.value = '';
+      }
+
+      vacationRangeNote.textContent = 'Fecha inicial seleccionada. Ahora elige la fecha final.';
+      // Dar tiempo a iOS/WKWebView a cerrar el selector nativo antes de abrir el siguiente.
+      window.setTimeout(() => {
+        vacationEndInput.focus();
+        if (typeof vacationEndInput.showPicker === 'function') {
+          try { vacationEndInput.showPicker(); } catch (_) { /* El foco mantiene el flujo accesible. */ }
+        }
+      }, 180);
+    });
+
+    vacationEndInput.addEventListener('change', () => {
+      if (vacationEndInput.value && vacationStartInput.value &&
+          vacationEndInput.value >= vacationStartInput.value) {
+        vacationRangeNote.textContent = 'Periodo seleccionado: ' +
+          vacationStartInput.value.split('-').reverse().join('/') + ' – ' +
+          vacationEndInput.value.split('-').reverse().join('/') + '. Pulsa «Marcar rango como vacaciones».';
+      }
+    });
+
+    // Selección de vacaciones por rango: admite cruces de mes/año y omite
+    // sábados, domingos y festivos oficiales/locales.
+    document.getElementById('vacation-range-apply').addEventListener('click',()=>{
+      const desde=document.getElementById('vacation-range-start').value;
+      const hasta=document.getElementById('vacation-range-end').value;
+      const note=document.getElementById('vacation-range-note');
+      if(!desde || !hasta){note.textContent='Selecciona una fecha inicial y una final.';return;}
+      if(hasta<desde){note.textContent='La fecha final debe ser igual o posterior a la inicial.';return;}
+      const inicio=new Date(desde+'T12:00:00');
+      const fin=new Date(hasta+'T12:00:00');
+      let marcados=0, omitidos=0;
+      for(let d=new Date(inicio);d<=fin;d.setDate(d.getDate()+1)){
+        const dow=d.getDay();
+        const fecha=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+        if(dow===0 || dow===6 || festivoAsistencia(fecha) || (asistencias[fecha]||{}).estado==='holiday'){omitidos++;continue;}
+        const anterior=asistencias[fecha]||{};
+        asistencias[fecha]={...anterior,estado:'vacation',horas:0,origen:'rango-vacaciones'};
+        marcados++;
+      }
+      if(marcados){saveAsistencias();renderDashboardCalendar();if(document.getElementById('panel-asistencia')?.classList.contains('active'))renderAsistencia();}
+      note.textContent=marcados+' día(s) laborable(s) marcados como vacaciones'+(omitidos?' · '+omitidos+' fin de semana(s) o festivo(s) omitido(s)':'')+'.';
+      if(marcados)toast('Rango de vacaciones guardado');
+    });
 
   </script>
 
