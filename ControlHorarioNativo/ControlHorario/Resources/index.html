@@ -5569,7 +5569,8 @@
       calcularPlanVacaciones();
     });
     function calcularPlanVacaciones(){
-      const desde=vacationStartInput.value,hasta=vacationEndInput.value;
+      const desde=vacationStartInput.value,hastaSeleccionada=vacationEndInput.value;
+      const hasta=hastaSeleccionada||desde;
       const daysEl=document.getElementById('vacation-preview-days');
       const holidayEl=document.getElementById('vacation-preview-holidays');
       const conflictEl=document.getElementById('vacation-preview-conflicts');
@@ -5589,8 +5590,7 @@
       holidayEl.textContent=valido?String(omitidos):'—';
       conflictEl.textContent=valido?String(conflictos):'—';
       vacationApplyButton.disabled=!valido||laborables===0;
-      if(!desde&&!hasta)vacationRangeNote.textContent='Selecciona las fechas de inicio y fin. Se contarán solo los días laborables.';
-      else if(desde&&!hasta)vacationRangeNote.textContent='Fecha de inicio seleccionada. Ahora indica cuándo terminan tus vacaciones.';
+      if(!desde)vacationRangeNote.textContent='Selecciona un día para guardar vacaciones o selecciona dos fechas para un periodo.';
       else if(!valido)vacationRangeNote.textContent='La fecha de fin debe ser igual o posterior a la fecha de inicio.';
       else vacationRangeNote.textContent='Se añadirán '+laborables+' día(s) laborable(s). Se omiten '+omitidos+' festivo(s)/fin(es) de semana y se respetan '+conflictos+' día(s) con otros registros.';
       return {valido,laborables,omitidos,conflictos,desde,hasta};
