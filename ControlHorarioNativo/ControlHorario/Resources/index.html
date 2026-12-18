@@ -1925,6 +1925,22 @@
     .vacation-calendar-grid .weekday { aspect-ratio:auto; min-height:22px; font-size:.64rem; font-weight:700; }
     .vacation-calendar-grid .range-day { background:rgba(167,139,250,.22); color:var(--text); }
     .vacation-calendar-grid .range-start,.vacation-calendar-grid .range-end { background:var(--vacation-border,#a78bfa); color:#fff; font-weight:800; border-radius:9px; box-shadow:0 2px 7px rgba(124,58,237,.22); }
+
+    /* Celdas del calendario: siete columnas con botones cuadrados idénticos */
+    .vacation-calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;width:100%;align-items:stretch}
+    .vacation-calendar-grid>span:not(.weekday),
+    .vacation-calendar-grid>button[data-vacation-date]{
+      box-sizing:border-box;width:100%;min-width:0;min-height:0;aspect-ratio:1/1;
+      display:grid;place-items:center;margin:0;padding:0;border:0;border-radius:8px;
+      font:inherit;font-size:.82rem;line-height:1;color:var(--text);background:transparent;
+    }
+    .vacation-calendar-grid>button[data-vacation-date]{appearance:none;-webkit-appearance:none;cursor:pointer}
+    .vacation-calendar-grid>button[data-vacation-date]:focus-visible{outline:2px solid var(--vacation-border,#a78bfa);outline-offset:1px}
+    .vacation-calendar-grid>button.range-day{background:rgba(167,139,250,.22)}
+    .vacation-calendar-grid>button.range-start,
+    .vacation-calendar-grid>button.range-end{background:var(--vacation-border,#a78bfa);color:#fff;font-weight:800;border-radius:8px;box-shadow:0 2px 7px rgba(124,58,237,.22)}
+    .vacation-calendar-grid>span.weekday{aspect-ratio:auto;min-height:22px;display:grid;place-items:center;font-size:.64rem;font-weight:700}
+
     .vacation-calendar-caption { display:flex; align-items:center; gap:.4rem; margin-top:.5rem; color:var(--text-secondary); font-size:.68rem; }
     .vacation-calendar-caption span { width:9px; height:9px; border-radius:3px; background:var(--vacation-border,#a78bfa); }
     .vacation-range-card { margin:.85rem 0; }
