@@ -5756,12 +5756,12 @@
       }
     }
     function renderPaternidadExtra(){
-      const total=Object.values(paternidadExtraMs).reduce((a,v)=>a+Math.max(0,Number(v)||0),0)/3600000;
-      const hoyMs=(Number(paternidadExtraMs[hoy()])||0)/3600000;
-      const live=geoState.inside&&paternidadExtraLastTick!=null?paternidadExtraEntre(paternidadExtraLastTick,Date.now())/3600000:0;
+      const liveMs=geoState.inside&&paternidadExtraLastTick!=null?paternidadExtraEntre(paternidadExtraLastTick,Date.now()):0;
+      const total=Object.entries(paternidadExtraMs).reduce((a,[fecha,ms])=>a+minutosToHorasExtraEnteras(Math.max(0,Number(ms)||0)/60000),0);
+      const hoyHoras=minutosToHorasExtraEnteras(((Number(paternidadExtraMs[hoy()])||0)+liveMs)/60000);
       const totalEl=document.getElementById('paternidad-extra-total'),hoyEl=document.getElementById('paternidad-extra-hoy'),status=document.getElementById('paternidad-extra-status');
-      if(totalEl)totalEl.textContent=formatNum(total+live,2)+' h';
-      if(hoyEl)hoyEl.textContent=formatNum(hoyMs+live,2)+' h';
+      if(totalEl)totalEl.textContent=formatNum(total+hoyHoras-minutosToHorasExtraEnteras((Number(paternidadExtraMs[hoy()])||0)/60000),0)+' h';
+      if(hoyEl)hoyEl.textContent=formatNum(hoyHoras,0)+' h';
       if(status){
         const g=config.geo||{};
         status.textContent=!g.activo?'Activa y guarda la zona de trabajo en Ubicación para iniciar el control automático.':(g.lat==null||g.lng==null?'Configura primero la ubicación del centro de trabajo.':(geoState.inside?'Dentro de la zona: control automático activo.':'Esperando la entrada en la zona de trabajo.'));
