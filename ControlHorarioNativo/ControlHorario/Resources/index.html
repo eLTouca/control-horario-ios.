@@ -5358,7 +5358,7 @@
       return (0.299*r+0.587*g+0.114*b)>150 ? '#242038' : '#ffffff';
     }
     function actualizarColorVacaciones() {
-      const c=colorVacaciones(); const preview=document.getElementById('vacation-color-preview');
+      const c=colorVacaciones(); document.documentElement.style.setProperty('--vacation-border',c); const preview=document.getElementById('vacation-color-preview');
       const picker=document.getElementById('config-vacation-color');
       if(picker) picker.value=c;
       if(preview){preview.style.background=c;preview.style.borderColor=c;preview.style.color=colorTextoVacaciones(c);}
