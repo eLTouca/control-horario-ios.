@@ -1944,7 +1944,12 @@
       font:inherit;font-size:.82rem;line-height:1;color:var(--text);background:transparent;
       appearance:none;-webkit-appearance:none;cursor:pointer
     }
-    .vacation-calendar-grid>button[data-paternidad-date].range-day{background:rgba(167,139,250,.22)}
+    .vacation-calendar-grid>button[data-paternidad-date].level-0{background:#f1f5f9;border:1px solid #e2e8f0;color:#334155}
+    .vacation-calendar-grid>button[data-paternidad-date].level-1{background:#e0e7ff;border:1px solid #c7d2fe;color:#4338ca}
+    .vacation-calendar-grid>button[data-paternidad-date].level-2{background:#c7d2fe;border:1px solid #a5b4fc;color:#3730a3}
+    .vacation-calendar-grid>button[data-paternidad-date].level-3{background:#818cf8;border:1px solid #6366f1;color:#fff}
+    .vacation-calendar-grid>button[data-paternidad-date].level-4{background:#4f46e5;border:1px solid #4338ca;color:#fff}
+    .vacation-calendar-grid>button[data-paternidad-date].range-day{background:rgba(167,139,250,.22);color:var(--text)}
     .vacation-calendar-grid>button[data-paternidad-date].range-start,
     .vacation-calendar-grid>button[data-paternidad-date].range-end{background:var(--vacation-border,#a78bfa);color:#fff;font-weight:800;border-radius:8px;box-shadow:0 2px 7px rgba(124,58,237,.22)}
     .vacation-calendar-grid>button[data-paternidad-date]:focus-visible{outline:2px solid var(--vacation-border,#a78bfa);outline-offset:1px}
@@ -2130,7 +2135,7 @@
 .asist-weekday{text-align:center;color:var(--text-secondary);font-size:.68rem;font-weight:700;padding:.35rem 0}
 .asist-day{min-height:48px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:3px;position:relative}
 .asist-day .day-num{font-size:.82rem;font-weight:700}.asist-day .day-hours{font-size:.58rem;opacity:.85}
-.asist-day.attended{background:#dcfce7;border-color:#86efac;color:#166534}.asist-day.absent{background:#fee2e2;border-color:#fca5a5;color:#991b1b}
+.asist-day.attended{border-color:#16a34a;box-shadow:inset 0 0 0 2px #16a34a}.asist-day.absent{border-color:#dc2626;box-shadow:inset 0 0 0 2px #dc2626}
 .asist-day.vacation{background:var(--vacation-bg,#ddd6fe);border-color:var(--vacation-border,#a78bfa);color:var(--vacation-text,#5b21b6)}
 .asist-day.holiday{background:#fef3c7!important;border-color:#fbbf24!important;color:#92400e!important}
 .asist-day.today{outline:2px solid var(--accent);outline-offset:1px}.asist-day.empty{visibility:hidden}
@@ -5428,12 +5433,14 @@
       document.getElementById('asist-month-title').textContent = MESES[asistMonth] + ' ' + asistYear;
       const grid = document.getElementById('asist-calendar-grid');
       const days = new Date(asistYear,asistMonth+1,0).getDate();
+      const extraByDate={};
+      registros.forEach(r=>{if(r.fecha.startsWith(String(asistYear)+'-'+String(asistMonth+1).padStart(2,'0')+'-'))extraByDate[r.fecha]=(extraByDate[r.fecha]||0)+Math.max(0,Number(r.horas)||0);});
       let dow = new Date(asistYear,asistMonth,1).getDay()-1; if(dow<0)dow=6;
       let html = DIAS_SEM.map(d=>`<div class="asist-weekday">${d}</div>`).join('');
       for(let i=0;i<dow;i++) html += '<div class="asist-day empty"></div>';
       for(let d=1;d<=days;d++){
         const f=asistYear+'-'+String(asistMonth+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
-        const a=asistencias[f] || {}; const holiday=festivoAsistencia(f); let cls='asist-day';
+        const a=asistencias[f] || {}; const holiday=festivoAsistencia(f); const extra=extraByDate[f]||0; const level=extra<=0?0:extra<2?1:extra<4?2:extra<6?3:4; let cls='asist-day heat-day level-'+level;
         if(a.estado==='attended') cls+=' attended'; else if(a.estado==='absent') cls+=' absent'; else if(a.estado==='vacation') cls+=' vacation';
         if(holiday || a.estado==='holiday') cls+=' holiday';
          if(f===hoy()) cls+=' today';
@@ -5694,9 +5701,9 @@
       let html=['L','M','X','J','V','S','D'].map(x=>'<span class="weekday">'+x+'</span>').join('');
       const offset=(new Date(y,m,1).getDay()+6)%7;for(let i=0;i<offset;i++)html+='<span></span>';
       for(let d=1;d<=new Date(y,m+1,0).getDate();d++){
-        const iso=y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0'),selected=!!paternidadStart&&!!paternidadEnd&&iso>=paternidadStart&&iso<=paternidadEnd,saved=Number(paternidadHoras[iso])>0;
-        const cls=['day'];if(selected)cls.push('range-day');if(iso===paternidadStart||iso===paternidadEnd)cls.push('range-start','range-end');if(saved)cls.push('range-end');
-        html+='<button type="button" class="'+cls.join(' ')+'" data-paternidad-date="'+iso+'" title="'+(saved?Number(paternidadHoras[iso])+' horas registradas':'Seleccionar día')+'">'+d+(saved?'<small style="display:block;font-size:.55rem">'+formatNum(paternidadHoras[iso],1)+'h</small>':'')+'</button>';
+        const iso=y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0'),selected=!!paternidadStart&&!!paternidadEnd&&iso>=paternidadStart&&iso<=paternidadEnd,hours=Math.max(0,Number(paternidadHoras[iso])||0),saved=hours>0,level=hours<=0?0:hours<2?1:hours<4?2:hours<6?3:4;
+        const cls=['day','heat-day','level-'+level];if(selected)cls.push('range-day');if(iso===paternidadStart||iso===paternidadEnd)cls.push('range-start','range-end');if(saved)cls.push('paternity-saved');
+        html+='<button type="button" class="'+cls.join(' ')+'" data-paternidad-date="'+iso+'" title="'+(saved?hours+' horas registradas':'Seleccionar día')+'">'+d+(saved?'<small style="display:block;font-size:.55rem">'+formatNum(hours,1)+'h</small>':'')+'</button>';
       }
       grid.innerHTML=html;
       grid.querySelectorAll('[data-paternidad-date]').forEach(b=>b.addEventListener('click',()=>{
