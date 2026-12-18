@@ -2494,6 +2494,19 @@
           <p class="vacation-range-note" id="paternidad-note" aria-live="polite">Selecciona un día o un periodo. Por defecto se descuentan 8 horas por cada día laborable; puedes cambiar las horas para registrar reducciones parciales. Si introduces 0 horas, se elimina el permiso de los días laborables seleccionados.</p>
         </div>
       </div>
+      <div class="card" id="paternidad-extra-card">
+        <h2>Horas extra por reducción de jornada</h2>
+        <p class="note">Control independiente mediante la zona de trabajo configurada en Ubicación. Solo cuenta el tiempo que permanezcas dentro de la zona después de la nueva hora de salida calculada para cada día con reducción.</p>
+        <div class="geo-horario-grid">
+          <div class="form-group"><label for="paternidad-horario-inicio">Entrada habitual</label><input id="paternidad-horario-inicio" type="time" value="07:00"></div>
+          <div class="form-group"><label for="paternidad-horario-fin">Salida habitual</label><input id="paternidad-horario-fin" type="time" value="15:00"></div>
+        </div>
+        <div class="stats" style="grid-template-columns:repeat(2,minmax(0,1fr));margin:.65rem 0;">
+          <div class="stat-card"><div class="value" id="paternidad-extra-total">0,00 h</div><div class="label">Total horas extra</div></div>
+          <div class="stat-card"><div class="value" id="paternidad-extra-hoy">0,00 h</div><div class="label">Horas extra hoy</div></div>
+        </div>
+        <p class="note" id="paternidad-extra-status" aria-live="polite">Configura tu horario. Para contar horas extra también debe estar activada la zona de trabajo en Ubicación.</p>
+      </div>
     </section>
 
     <!-- PANEL RÁPIDO (iPhone / Apple Watch companion) -->
@@ -4663,6 +4676,7 @@
 
     function tickGeoTiempo(nowOverride) {
       const now = Number.isFinite(Number(nowOverride)) ? Number(nowOverride) : Date.now();
+      paternidadTickExtra(now);
       if (!geoState.lastTick) geoState.lastTick = now;
       const anterior = geoState.lastTick;
       if (geoState.inside && now > anterior) {
@@ -4818,11 +4832,14 @@
         marcarAsistenciaPorUbicacion(Date.now());
         geoState.inside = true;
         geoState.lastTick = Date.now();
+        paternidadExtraLastTick = Date.now();
         saveGeoState();
         toast('Entraste en ' + (g.nombre || 'la zona'));
       } else if (!inside && geoState.inside) {
         tickGeoTiempo();
+        paternidadTickExtra(Date.now());
         geoState.inside = false;
+        paternidadExtraLastTick = null;
         saveGeoState();
         flushGeoHoras();
         toast('Saliste de la zona');
@@ -4989,11 +5006,14 @@
           prepararDiaGeo(hoyFecha(new Date(eventTime)));
           geoState.inside = true;
           geoState.lastTick = eventTime;
+          paternidadExtraLastTick = eventTime;
           saveGeoState();
         }
       } else if (state === 'state-outside') {
         if (geoState.inside) tickGeoTiempo(eventTime);
+        paternidadTickExtra(eventTime);
         geoState.inside = false;
+        paternidadExtraLastTick = null;
         if (!geoState.lastTick || eventTime > geoState.lastTick) geoState.lastTick = eventTime;
         saveGeoState();
         sincronizarHorasExtraRegistro(hoyFecha(new Date(eventTime)));
@@ -5002,11 +5022,14 @@
         prepararDiaGeo(hoyFecha(new Date(eventTime)));
         geoState.inside = true;
         geoState.lastTick = eventTime;
+        paternidadExtraLastTick = eventTime;
         saveGeoState();
         toast('Entrada detectada en ' + (config.geo.nombre || 'el centro'));
       } else if (state === 'exit' && geoState.inside) {
         tickGeoTiempo(eventTime);
+        paternidadTickExtra(eventTime);
         geoState.inside = false;
+        paternidadExtraLastTick = null;
         saveGeoState();
         sincronizarHorasExtraRegistro(hoyFecha(new Date(eventTime)));
         toast('Salida detectada del centro');
@@ -5695,6 +5718,67 @@
     calcularPlanVacaciones();
 
     const PATERNIDAD_KEY='controlPaternidadHoras_v1',PATERNIDAD_CONFIG_KEY='controlPaternidadConfig_v1';
+    const PATERNIDAD_EXTRA_KEY='controlPaternidadHorasExtra_v1',PATERNIDAD_HORARIO_KEY='controlPaternidadHorario_v1';
+    let paternidadExtraMs={};try{paternidadExtraMs=JSON.parse(localStorage.getItem(PATERNIDAD_EXTRA_KEY)||'{}')||{};}catch(_){paternidadExtraMs={};}
+    let paternidadExtraLastTick=null;
+    let paternidadHorario={inicio:'07:00',fin:'15:00'};try{paternidadHorario={...paternidadHorario,...JSON.parse(localStorage.getItem(PATERNIDAD_HORARIO_KEY)||'{}')};}catch(_){}
+    function paternidadMinutosHora(v){const a=String(v||'').split(':').map(Number);return (a[0]||0)*60+(a[1]||0);}
+    function paternidadExtraEntre(inicioMs,finMs){
+      let total=0,cursor=inicioMs;
+      while(cursor<finMs){
+        const d=new Date(cursor),mid=new Date(d.getFullYear(),d.getMonth(),d.getDate()),next=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1);
+        const tramoFin=Math.min(finMs,next.getTime()),iso=hoyFecha(d),reduccion=Math.max(0,Number(paternidadHoras[iso])||0);
+        if(d.getDay()!==0&&d.getDay()!==6&&reduccion>0){
+          const entrada=paternidadMinutosHora(paternidadHorario.inicio),salida=paternidadMinutosHora(paternidadHorario.fin);
+          const finJornada=salida>=entrada?salida:salida+1440;
+          const salidaReducida=Math.max(entrada,finJornada-reduccion);
+          const limite=mid.getTime()+salidaReducida*60000;
+          total+=Math.max(0,tramoFin-Math.max(cursor,limite));
+        }
+        cursor=tramoFin;
+      }
+      return total;
+    }
+    function paternidadTickExtra(now=Date.now()){
+      if(!geoState.inside){paternidadExtraLastTick=now;return;}
+      if(paternidadExtraLastTick==null)paternidadExtraLastTick=Number(geoState.lastTick)||now;
+      if(now>paternidadExtraLastTick){
+        let cursor=paternidadExtraLastTick;
+        while(cursor<now){
+          const d=new Date(cursor),next=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1),end=Math.min(now,next.getTime()),iso=hoyFecha(d);
+          const add=paternidadExtraEntre(cursor,end);
+          if(add>0)paternidadExtraMs[iso]=(Number(paternidadExtraMs[iso])||0)+add;
+          cursor=end;
+        }
+        if(now-paternidadExtraLastTick>0)localStorage.setItem(PATERNIDAD_EXTRA_KEY,JSON.stringify(paternidadExtraMs));
+        paternidadExtraLastTick=now;
+        renderPaternidadExtra();
+      }
+    }
+    function renderPaternidadExtra(){
+      const total=Object.values(paternidadExtraMs).reduce((a,v)=>a+Math.max(0,Number(v)||0),0)/3600000;
+      const hoyMs=(Number(paternidadExtraMs[hoy()])||0)/3600000;
+      const live=geoState.inside&&paternidadExtraLastTick!=null?paternidadExtraEntre(paternidadExtraLastTick,Date.now())/3600000:0;
+      const totalEl=document.getElementById('paternidad-extra-total'),hoyEl=document.getElementById('paternidad-extra-hoy'),status=document.getElementById('paternidad-extra-status');
+      if(totalEl)totalEl.textContent=formatNum(total+live,2)+' h';
+      if(hoyEl)hoyEl.textContent=formatNum(hoyMs+live,2)+' h';
+      if(status){
+        const g=config.geo||{};
+        status.textContent=!g.activo?'Activa y guarda la zona de trabajo en Ubicación para iniciar el control automático.':(g.lat==null||g.lng==null?'Configura primero la ubicación del centro de trabajo.':(geoState.inside?'Dentro de la zona: control automático activo.':'Esperando la entrada en la zona de trabajo.'));
+      }
+    }
+    function guardarHorarioPaternidad(){
+      const inicio=document.getElementById('paternidad-horario-inicio'),fin=document.getElementById('paternidad-horario-fin');
+      if(!inicio||!fin)return;
+      paternidadHorario={inicio:inicio.value||'07:00',fin:fin.value||'15:00'};
+      localStorage.setItem(PATERNIDAD_HORARIO_KEY,JSON.stringify(paternidadHorario));
+      renderPaternidadExtra();
+      toast('Horario de Paternidad guardado');
+    }
+    document.getElementById('paternidad-horario-inicio').value=paternidadHorario.inicio;
+    document.getElementById('paternidad-horario-fin').value=paternidadHorario.fin;
+    document.getElementById('paternidad-horario-inicio').addEventListener('change',guardarHorarioPaternidad);
+    document.getElementById('paternidad-horario-fin').addEventListener('change',guardarHorarioPaternidad);
     let paternidadTotalHoras=400;try{const cfg=JSON.parse(localStorage.getItem(PATERNIDAD_CONFIG_KEY)||'{}');if(Number.isFinite(Number(cfg.totalHoras))&&Number(cfg.totalHoras)>=0)paternidadTotalHoras=Number(cfg.totalHoras);}catch(_){}
     let paternidadHoras={};try{paternidadHoras=JSON.parse(localStorage.getItem(PATERNIDAD_KEY)||'{}')||{};}catch(_){paternidadHoras={};}
     let paternidadMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1),paternidadStart='',paternidadEnd='';
@@ -5745,7 +5829,7 @@
         if(hours===0){if(Object.prototype.hasOwnProperty.call(paternidadHoras,iso)){delete paternidadHoras[iso];removed++;}}
         else{paternidadHoras[iso]=hours;saved++;}
       }
-      localStorage.setItem(PATERNIDAD_KEY,JSON.stringify(paternidadHoras));paternidadStart='';paternidadEnd='';document.getElementById('paternidad-save').disabled=true;
+      localStorage.setItem(PATERNIDAD_KEY,JSON.stringify(paternidadHoras));paternidadStart='';paternidadEnd='';document.getElementById('paternidad-save').disabled=true;renderPaternidadExtra();
       if(hours===0){document.getElementById('paternidad-note').textContent='Permiso eliminado de los días laborables seleccionados.';renderPaternidad();toast(removed+' día(s) de permiso eliminados.');}
       else{document.getElementById('paternidad-note').textContent='Permiso guardado. Puedes seleccionar otro día o periodo.';renderPaternidad();toast(saved+' día(s) laborable(s) guardados.');}
     });
@@ -5754,6 +5838,8 @@
       surface.addEventListener('touchend',e=>{if(!valid||e.changedTouches.length!==1)return;valid=false;const dx=e.changedTouches[0].clientX-x,dy=e.changedTouches[0].clientY-y;if(Math.abs(dx)>=45&&Math.abs(dx)>Math.abs(dy)*1.25)moverPaternidadMes(dx<0?1:-1);},{passive:true});
     })();
     renderPaternidad();
+    renderPaternidadExtra();
+    if(geoState.inside)paternidadExtraLastTick=Number(geoState.lastTick)||Date.now();
 
   </script>
 
