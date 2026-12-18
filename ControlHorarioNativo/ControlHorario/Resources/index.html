@@ -5376,6 +5376,9 @@
         const now = new Date().getFullYear();
         for (let y=now-10; y<=now+5; y++) { const o=document.createElement('option'); o.value=y; o.textContent=y; yearSelect.appendChild(o); }
       }
+      if (!Array.from(yearSelect.options).some(o=>o.value===String(asistYear))) {
+        const o=document.createElement('option');o.value=String(asistYear);o.textContent=String(asistYear);yearSelect.appendChild(o);
+      }
       yearSelect.value = String(asistYear);
       document.getElementById('asist-month-title').textContent = MESES[asistMonth] + ' ' + asistYear;
       const grid = document.getElementById('asist-calendar-grid');
@@ -5517,7 +5520,14 @@
     }
     function moveVacationPreviewMonth(delta){
       if(!vacationPreviewMonth){const d=new Date();vacationPreviewMonth=new Date(d.getFullYear(),d.getMonth(),1);}
-      vacationPreviewMonth.setMonth(vacationPreviewMonth.getMonth()+delta);renderVacationRangeCalendar();
+      const previousYear=vacationPreviewMonth.getFullYear();
+      vacationPreviewMonth.setMonth(vacationPreviewMonth.getMonth()+delta);
+      renderVacationRangeCalendar();
+      const calendarYear=vacationPreviewMonth.getFullYear();
+      if(calendarYear!==previousYear){
+        asistYear=calendarYear;
+        renderAsistencia();
+      }
     }
     document.getElementById("vacation-preview-prev").addEventListener("click",()=>moveVacationPreviewMonth(-1));
     document.getElementById("vacation-preview-next").addEventListener("click",()=>moveVacationPreviewMonth(1));
