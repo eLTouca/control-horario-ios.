@@ -1941,6 +1941,24 @@
     .vacation-calendar-grid>button.range-end{background:var(--vacation-border,#a78bfa);color:#fff;font-weight:800;border-radius:8px;box-shadow:0 2px 7px rgba(124,58,237,.22)}
     .vacation-calendar-grid>span.weekday{aspect-ratio:auto;min-height:22px;display:grid;place-items:center;font-size:.64rem;font-weight:700}
 
+    /* Planificador limpio: el calendario es el elemento principal. */
+    .vacation-calendar-only{padding:.75rem}
+    .vacation-calendar-only .vacation-range-tools{gap:.65rem}
+    .vacation-calendar-only .vacation-calendar-preview{padding:.65rem;border:0;background:transparent}
+    .vacation-calendar-only .vacation-calendar-grid{touch-action:pan-y;user-select:none;-webkit-user-select:none}
+    .vacation-calendar-only .vacation-range-actions{display:grid;grid-template-columns:.8fr 1.2fr;gap:.55rem;margin:.2rem 0 0}
+    .vacation-calendar-only .vacation-range-actions .btn{justify-content:center;min-height:42px}
+    .vacation-calendar-legends{display:flex;justify-content:center;flex-wrap:wrap;gap:.9rem;margin-top:.7rem;color:var(--text-secondary);font-size:.7rem}
+    .vacation-calendar-legends span{display:inline-flex;align-items:center;gap:.35rem}
+    .vacation-calendar-legends i{display:inline-block;width:10px;height:10px;border-radius:3px}
+    .vacation-legend-range{background:rgba(167,139,250,.55)}
+    .vacation-legend-holiday{background:#fbbf24}
+    .vacation-calendar-grid>button.holiday{background:#fef3c7;color:#92400e;box-shadow:inset 0 0 0 1.5px #f59e0b;font-weight:800}
+    .vacation-calendar-grid>button.holiday.range-day{background:linear-gradient(135deg,rgba(167,139,250,.55) 0 70%,#fbbf24 70%);box-shadow:inset 0 0 0 1.5px #d97706}
+    .vacation-calendar-grid>button.holiday.range-start,
+    .vacation-calendar-grid>button.holiday.range-end{background:var(--vacation-border,#a78bfa);color:#fff;box-shadow:inset 0 0 0 2px #fbbf24,0 2px 7px rgba(124,58,237,.22)}
+    @media(max-width:380px){.vacation-calendar-only{padding:.55rem}.vacation-calendar-only .vacation-calendar-preview{padding:.35rem}}
+
     .vacation-calendar-caption { display:flex; align-items:center; gap:.4rem; margin-top:.5rem; color:var(--text-secondary); font-size:.68rem; }
     .vacation-calendar-caption span { width:9px; height:9px; border-radius:3px; background:var(--vacation-border,#a78bfa); }
     .vacation-range-card { margin:.85rem 0; }
@@ -2361,26 +2379,23 @@
     <!-- PANEL ASISTENCIA: solo ajustes -->
     <section id="panel-asistencia" class="panel">
       <div class="dashboard-intro"><div><div class="eyebrow">CONFIGURACIÓN</div><h2>Asistencia</h2><p>Configura tus vacaciones y el objetivo anual de horas trabajadas. Los registros diarios se editan desde el calendario único de Horas.</p></div></div>
-      <div class="card vacation-range-card">
-        <div class="vacation-range-title"><span class="vacation-range-icon">🏖️</span><div><h3>Planificar vacaciones</h3><p>Elige las fechas y revisa cuántos días laborables se añadirán antes de guardarlas.</p></div></div>
-        <div class="vacation-range-tools" aria-label="Planificación de vacaciones por periodo">
+      <div class="card vacation-range-card vacation-calendar-only">
+        <div class="vacation-range-tools" aria-label="Seleccionar periodo de vacaciones">
           <div class="vacation-range-fields" hidden>
             <input type="date" id="vacation-range-start" aria-hidden="true" tabindex="-1">
             <input type="date" id="vacation-range-end" aria-hidden="true" tabindex="-1">
           </div>
-          <p class="vacation-range-note">Toca un día para iniciar el periodo y otro para finalizarlo. Puedes cambiar el mes con las flechas.</p>
-          <div class="vacation-calendar-preview" aria-label="Vista previa del periodo de vacaciones">
+          <div class="vacation-calendar-preview" aria-label="Calendario para seleccionar vacaciones">
             <div class="vacation-calendar-head"><button type="button" id="vacation-preview-prev" aria-label="Mes anterior">‹</button><strong id="vacation-preview-month">Selecciona las fechas</strong><button type="button" id="vacation-preview-next" aria-label="Mes siguiente">›</button></div>
             <div class="vacation-calendar-grid" id="vacation-preview-calendar"></div>
-            <div class="vacation-calendar-caption"><span></span> Periodo seleccionado</div>
-          </div>
-          <div class="vacation-range-preview" aria-live="polite">
-            <div><strong id="vacation-preview-days">—</strong><span>Días laborables</span></div>
-            <div><strong id="vacation-preview-holidays">—</strong><span>Festivos y fines de semana</span></div>
-            <div><strong id="vacation-preview-conflicts">—</strong><span>Días ya registrados</span></div>
+            <div class="vacation-calendar-legends">
+              <span><i class="vacation-legend-range"></i> Periodo seleccionado</span>
+              <span><i class="vacation-legend-holiday"></i> Festivo</span>
+            </div>
           </div>
           <div class="vacation-range-actions"><button type="button" class="btn btn-outline" id="vacation-range-clear">Limpiar</button><button type="button" class="btn btn-primary" id="vacation-range-apply" disabled>Guardar vacaciones</button></div>
-          <p class="vacation-range-note" id="vacation-range-note">Los sábados, domingos y festivos no descuentan vacaciones. Los días con asistencia o ausencia ya registrada se respetan y no se sobrescriben.</p>
+          <p class="vacation-range-note" id="vacation-range-note" aria-live="polite">Selecciona el primer y el último día en el calendario.</p>
+          <span id="vacation-preview-days" hidden>—</span><span id="vacation-preview-holidays" hidden>—</span><span id="vacation-preview-conflicts" hidden>—</span>
         </div>
       </div>
       <div class="asist-stats-heading"><h3>Resumen anual</h3><label for="asist-year-select">Año <select id="asist-year-select"></select></label></div>
@@ -5489,18 +5504,36 @@
       for(let day=1;day<=total;day++){
         const iso=y+"-"+String(m+1).padStart(2,"0")+"-"+String(day).padStart(2,"0");
         const inRange=!!start&&!!end&&end>=start&&iso>=start&&iso<=end;
-        const cls=["day"];if(inRange)cls.push("range-day");if(iso===start)cls.push("range-start");if(iso===end)cls.push("range-end");
-        html+="<button type=\"button\" class=\""+cls.join(" ")+"\" data-vacation-date=\""+iso+"\" aria-label=\""+day+"\">"+day+"</button>";
+        const holiday=festivoAsistencia(iso);
+        const cls=["day"];if(inRange)cls.push("range-day");if(iso===start)cls.push("range-start");if(iso===end)cls.push("range-end");if(holiday)cls.push("holiday");
+        const label=holiday ? day+" · Festivo: "+holiday : String(day);
+        html+="<button type=\"button\" class=\""+cls.join(" ")+"\" data-vacation-date=\""+iso+"\" aria-label=\""+label.replace(/&/g,"&amp;").replace(/"/g,"&quot;")+"\" title=\""+(holiday||"Seleccionar día").replace(/&/g,"&amp;").replace(/"/g,"&quot;")+"\">"+day+"</button>";
       }
       grid.innerHTML=html;
     }
     function moveVacationPreviewMonth(delta){
-      const anchor=vacationStartInput.value||vacationEndInput.value;if(!anchor)return;
-      if(!vacationPreviewMonth){const d=new Date(anchor+"T12:00:00");vacationPreviewMonth=new Date(d.getFullYear(),d.getMonth(),1);}
+      if(!vacationPreviewMonth){const d=new Date();vacationPreviewMonth=new Date(d.getFullYear(),d.getMonth(),1);}
       vacationPreviewMonth.setMonth(vacationPreviewMonth.getMonth()+delta);renderVacationRangeCalendar();
     }
     document.getElementById("vacation-preview-prev").addEventListener("click",()=>moveVacationPreviewMonth(-1));
     document.getElementById("vacation-preview-next").addEventListener("click",()=>moveVacationPreviewMonth(1));
+    // Deslizar horizontalmente cambia de mes, igual que en el calendario principal.
+    (function(){
+      const surface=document.getElementById("vacation-preview-calendar");
+      if(!surface)return;
+      let startX=0,startY=0;
+      surface.addEventListener("touchstart",e=>{
+        if(e.touches.length!==1)return;
+        startX=e.touches[0].clientX;startY=e.touches[0].clientY;
+      },{passive:true});
+      surface.addEventListener("touchend",e=>{
+        if(!startX||!e.changedTouches.length)return;
+        const dx=e.changedTouches[0].clientX-startX,dy=e.changedTouches[0].clientY-startY;
+        if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.25)moveVacationPreviewMonth(dx<0?1:-1);
+        startX=0;startY=0;
+      },{passive:true});
+      surface.addEventListener("touchcancel",()=>{startX=0;startY=0;},{passive:true});
+    })();
     // Selección directa en el calendario: primer toque = inicio, segundo = fin.
     document.getElementById("vacation-preview-calendar").addEventListener("click",e=>{
       const day=e.target.closest("[data-vacation-date]");if(!day)return;
