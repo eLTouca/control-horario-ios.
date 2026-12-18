@@ -3215,7 +3215,7 @@
 
       document.addEventListener('touchstart', function(e) {
         // El calendario principal gestiona su propio gesto para cambiar de mes.
-        if (e.target && e.target.closest && e.target.closest('.dashboard-calendar, #panel-asistencia .vacation-calendar-preview')) {
+        if (e.target && e.target.closest && e.target.closest('.dashboard-calendar, #panel-asistencia .vacation-calendar-preview, #paternidad-calendar-surface')) {
           gestoValido = false; restaurarPanel(); return;
         }
         if (document.body.classList.contains('modo-rapido') || e.touches.length !== 1) {
