@@ -1,3 +1,20 @@
+    /* Planificador de vacaciones: selector compacto y resumen previo del periodo */
+    .vacation-range-card{overflow:hidden}
+    .vacation-range-title{display:flex;align-items:flex-start;gap:.8rem;margin-bottom:1rem}
+    .vacation-range-icon{display:grid;place-items:center;flex:0 0 42px;height:42px;border-radius:13px;background:rgba(167,139,250,.16);font-size:1.35rem}
+    .vacation-range-title h3{margin:0 0 .25rem;font-size:1.05rem}
+    .vacation-range-title p{margin:0;color:var(--text-secondary);font-size:.82rem;line-height:1.4}
+    .vacation-range-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem;width:100%;min-width:0}
+    .vacation-range-fields label{display:grid;gap:.35rem;min-width:0;font-size:.78rem;font-weight:650;color:var(--text-secondary)}
+    .vacation-range-fields input{box-sizing:border-box;width:100%;min-width:0;min-height:46px;padding:.45rem .5rem;border-radius:11px}
+    .vacation-range-preview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;margin:.85rem 0;padding:.75rem;border-radius:13px;background:var(--surface-2,rgba(127,127,127,.08))}
+    .vacation-range-preview div{min-width:0;text-align:center}
+    .vacation-range-preview strong{display:block;font-size:1.15rem;line-height:1.35}
+    .vacation-range-preview span{display:block;font-size:.68rem;color:var(--text-secondary);line-height:1.25}
+    .vacation-range-actions{display:flex;gap:.55rem;align-items:center}
+    .vacation-range-actions .btn{flex:1;min-width:0}
+    .vacation-range-note{margin:.65rem 0 0;font-size:.76rem;line-height:1.4;color:var(--text-secondary)}
+    @media(max-width:360px){.vacation-range-preview{gap:.25rem;padding:.6rem}.vacation-range-preview strong{font-size:1rem}.vacation-range-preview span{font-size:.62rem}.vacation-range-actions{flex-direction:column}.vacation-range-actions .btn{width:100%}}
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -2330,14 +2347,19 @@
     <section id="panel-asistencia" class="panel">
       <div class="dashboard-intro"><div><div class="eyebrow">CONFIGURACIÓN</div><h2>Asistencia</h2><p>Configura tus vacaciones y el objetivo anual de horas trabajadas. Los registros diarios se editan desde el calendario único de Horas.</p></div></div>
       <div class="card vacation-range-card">
-        <div class="vacation-range-title"><span class="vacation-range-icon">🏖️</span><div><h3>Planificar vacaciones</h3><p>Selecciona un periodo completo, aunque abarque varios meses o años.</p></div></div>
-        <div class="vacation-range-tools" aria-label="Selección de vacaciones por rango">
+        <div class="vacation-range-title"><span class="vacation-range-icon">🏖️</span><div><h3>Planificar vacaciones</h3><p>Elige las fechas y revisa cuántos días laborables se añadirán antes de guardarlas.</p></div></div>
+        <div class="vacation-range-tools" aria-label="Planificación de vacaciones por periodo">
           <div class="vacation-range-fields">
-            <label>Desde <input type="date" id="vacation-range-start"></label>
-            <label>Hasta <input type="date" id="vacation-range-end"></label>
+            <label>Fecha de inicio<input type="date" id="vacation-range-start"></label>
+            <label>Fecha de fin<input type="date" id="vacation-range-end"></label>
           </div>
-          <button type="button" class="btn btn-outline" id="vacation-range-apply">Marcar rango como vacaciones</button>
-          <p class="note" id="vacation-range-note">Puedes elegir fechas de distintos meses o años. Se omiten sábados, domingos y festivos.</p>
+          <div class="vacation-range-preview" aria-live="polite">
+            <div><strong id="vacation-preview-days">—</strong><span>Días laborables</span></div>
+            <div><strong id="vacation-preview-holidays">—</strong><span>Festivos y fines de semana</span></div>
+            <div><strong id="vacation-preview-conflicts">—</strong><span>Días ya registrados</span></div>
+          </div>
+          <div class="vacation-range-actions"><button type="button" class="btn btn-outline" id="vacation-range-clear">Limpiar</button><button type="button" class="btn btn-primary" id="vacation-range-apply" disabled>Guardar vacaciones</button></div>
+          <p class="vacation-range-note" id="vacation-range-note">Los sábados, domingos y festivos no descuentan vacaciones. Los días con asistencia o ausencia ya registrada se respetan y no se sobrescriben.</p>
         </div>
       </div>
       <div class="asist-stats-heading"><h3>Resumen anual</h3><label for="asist-year-select">Año <select id="asist-year-select"></select></label></div>
@@ -5424,62 +5446,72 @@
     });
 
 
-    // Flujo automático: al elegir "Desde", pasa directamente a "Hasta".
-    const vacationStartInput = document.getElementById('vacation-range-start');
-    const vacationEndInput = document.getElementById('vacation-range-end');
-    const vacationRangeNote = document.getElementById('vacation-range-note');
-
-    vacationStartInput.addEventListener('change', () => {
-      const startValue = vacationStartInput.value;
-      if (!startValue) return;
-
-      vacationEndInput.min = startValue;
-      if (vacationEndInput.value && vacationEndInput.value < startValue) {
-        vacationEndInput.value = '';
-      }
-
-      vacationRangeNote.textContent = 'Fecha inicial seleccionada. Ahora elige la fecha final.';
-      // Dar tiempo a iOS/WKWebView a cerrar el selector nativo antes de abrir el siguiente.
-      window.setTimeout(() => {
-        vacationEndInput.focus();
-        if (typeof vacationEndInput.showPicker === 'function') {
-          try { vacationEndInput.showPicker(); } catch (_) { /* El foco mantiene el flujo accesible. */ }
+    // Planificador de vacaciones: vista previa en tiempo real y guardado sin pisar registros.
+    const vacationStartInput=document.getElementById('vacation-range-start');
+    const vacationEndInput=document.getElementById('vacation-range-end');
+    const vacationRangeNote=document.getElementById('vacation-range-note');
+    const vacationApplyButton=document.getElementById('vacation-range-apply');
+    function calcularPlanVacaciones(){
+      const desde=vacationStartInput.value,hasta=vacationEndInput.value;
+      const daysEl=document.getElementById('vacation-preview-days');
+      const holidayEl=document.getElementById('vacation-preview-holidays');
+      const conflictEl=document.getElementById('vacation-preview-conflicts');
+      let laborables=0,omitidos=0,conflictos=0;
+      const valido=!!desde&&!!hasta&&hasta>=desde;
+      if(valido){
+        for(let d=new Date(desde+'T12:00:00'),fin=new Date(hasta+'T12:00:00');d<=fin;d.setDate(d.getDate()+1)){
+          const fecha=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+          const estado=(asistencias[fecha]||{}).estado;
+          if(d.getDay()===0||d.getDay()===6||festivoAsistencia(fecha)||estado==='holiday'){omitidos++;continue;}
+          if(estado&&estado!=='vacation'){conflictos++;continue;}
+          laborables++;
         }
-      }, 180);
-    });
-
-    vacationEndInput.addEventListener('change', () => {
-      if (vacationEndInput.value && vacationStartInput.value &&
-          vacationEndInput.value >= vacationStartInput.value) {
-        vacationRangeNote.textContent = 'Periodo seleccionado: ' +
-          vacationStartInput.value.split('-').reverse().join('/') + ' – ' +
-          vacationEndInput.value.split('-').reverse().join('/') + '. Pulsa «Marcar rango como vacaciones».';
+      }
+      daysEl.textContent=valido?String(laborables):'—';
+      holidayEl.textContent=valido?String(omitidos):'—';
+      conflictEl.textContent=valido?String(conflictos):'—';
+      vacationApplyButton.disabled=!valido||laborables===0;
+      if(!desde&&!hasta)vacationRangeNote.textContent='Selecciona las fechas de inicio y fin. Se contarán solo los días laborables.';
+      else if(desde&&!hasta)vacationRangeNote.textContent='Fecha de inicio seleccionada. Ahora indica cuándo terminan tus vacaciones.';
+      else if(!valido)vacationRangeNote.textContent='La fecha de fin debe ser igual o posterior a la fecha de inicio.';
+      else vacationRangeNote.textContent='Se añadirán '+laborables+' día(s) laborable(s). Se omiten '+omitidos+' festivo(s)/fin(es) de semana y se respetan '+conflictos+' día(s) con otros registros.';
+      return {valido,laborables,omitidos,conflictos,desde,hasta};
+    }
+    vacationStartInput.addEventListener('change',()=>{
+      vacationEndInput.min=vacationStartInput.value||'';
+      if(vacationEndInput.value&&vacationEndInput.value<vacationStartInput.value)vacationEndInput.value='';
+      calcularPlanVacaciones();
+      if(vacationStartInput.value&&!vacationEndInput.value){
+        window.setTimeout(()=>{vacationEndInput.focus();if(typeof vacationEndInput.showPicker==='function'){try{vacationEndInput.showPicker();}catch(_){}}},180);
       }
     });
-
-    // Selección de vacaciones por rango: admite cruces de mes/año y omite
-    // sábados, domingos y festivos oficiales/locales.
-    document.getElementById('vacation-range-apply').addEventListener('click',()=>{
-      const desde=document.getElementById('vacation-range-start').value;
-      const hasta=document.getElementById('vacation-range-end').value;
-      const note=document.getElementById('vacation-range-note');
-      if(!desde || !hasta){note.textContent='Selecciona una fecha inicial y una final.';return;}
-      if(hasta<desde){note.textContent='La fecha final debe ser igual o posterior a la inicial.';return;}
-      const inicio=new Date(desde+'T12:00:00');
-      const fin=new Date(hasta+'T12:00:00');
-      let marcados=0, omitidos=0;
-      for(let d=new Date(inicio);d<=fin;d.setDate(d.getDate()+1)){
+    vacationEndInput.addEventListener('change',calcularPlanVacaciones);
+    document.getElementById('vacation-range-clear').addEventListener('click',()=>{
+      vacationStartInput.value='';vacationEndInput.value='';vacationEndInput.min='';
+      calcularPlanVacaciones();
+    });
+    vacationApplyButton.addEventListener('click',()=>{
+      const plan=calcularPlanVacaciones();
+      if(!plan.valido||!plan.laborables)return;
+      let marcados=0;
+      for(let d=new Date(plan.desde+'T12:00:00'),fin=new Date(plan.hasta+'T12:00:00');d<=fin;d.setDate(d.getDate()+1)){
         const dow=d.getDay();
         const fecha=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-        if(dow===0 || dow===6 || festivoAsistencia(fecha) || (asistencias[fecha]||{}).estado==='holiday'){omitidos++;continue;}
         const anterior=asistencias[fecha]||{};
+        if(dow===0||dow===6||festivoAsistencia(fecha)||anterior.estado==='holiday')continue;
+        if(anterior.estado&&anterior.estado!=='vacation')continue;
         asistencias[fecha]={...anterior,estado:'vacation',horas:0,origen:'rango-vacaciones'};
         marcados++;
       }
-      if(marcados){saveAsistencias();renderDashboardCalendar();if(document.getElementById('panel-asistencia')?.classList.contains('active'))renderAsistencia();}
-      note.textContent=marcados+' día(s) laborable(s) marcados como vacaciones'+(omitidos?' · '+omitidos+' fin de semana(s) o festivo(s) omitido(s)':'')+'.';
-      if(marcados)toast('Rango de vacaciones guardado');
+      if(marcados){
+        saveAsistencias();renderDashboardCalendar();
+        if(document.getElementById('panel-asistencia')?.classList.contains('active'))renderAsistencia();
+        vacationRangeNote.textContent='¡Listo! Se han guardado '+marcados+' días laborables como vacaciones. Puedes planificar otro periodo cuando quieras.';
+        toast(marcados+' días de vacaciones guardados');
+      }
+      calcularPlanVacaciones();
     });
+    calcularPlanVacaciones();
 
   </script>
 
