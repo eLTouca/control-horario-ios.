@@ -2111,8 +2111,11 @@
     .vacation-range-actions{display:flex;flex-direction:row;align-items:stretch;gap:.65rem;width:100%}
     .vacation-range-actions .btn{flex:1 1 0;width:0;min-width:0;min-height:46px;height:46px;padding:.65rem .35rem;display:flex;align-items:center;justify-content:center;white-space:nowrap;font-size:.88rem}
     @media(max-width:420px){
-      .vacation-range-fields{grid-template-columns:minmax(0,1fr);gap:.6rem}
-      .vacation-range-fields input{font-size:16px}
+      .vacation-range-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem}
+      .vacation-range-fields label{font-size:.7rem}
+      .vacation-range-fields input{font-size:16px;padding:.4rem .25rem}
+      .vacation-range-actions{flex-direction:row;gap:.4rem}
+      .vacation-range-actions .btn{flex:1 1 0;width:0;min-width:0;padding:.6rem .2rem;font-size:.8rem}
     }
     .vacation-range-actions .btn{flex:1;min-width:0}
     .vacation-range-actions button:disabled{opacity:.45;cursor:not-allowed}
