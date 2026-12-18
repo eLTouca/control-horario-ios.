@@ -2479,9 +2479,9 @@
             <div class="vacation-calendar-grid" id="paternidad-calendar"></div>
             <div class="vacation-calendar-legends"><span><i class="vacation-legend-range"></i> Permiso registrado</span></div>
           </div>
-          <div class="form-group"><label for="paternidad-horas-dia">Horas de permiso por día seleccionado</label><input id="paternidad-horas-dia" type="number" min="0.5" max="8" step="0.5" value="8" inputmode="decimal"></div>
+          <div class="form-group"><label for="paternidad-horas-dia">Horas de permiso por día seleccionado</label><input id="paternidad-horas-dia" type="number" min="0" max="8" step="0.5" value="8" inputmode="decimal"></div>
           <div class="vacation-range-actions"><button type="button" class="btn btn-primary" id="paternidad-clear">Limpiar selección</button><button type="button" class="btn btn-primary" id="paternidad-save" disabled>Guardar permiso</button></div>
-          <p class="vacation-range-note" id="paternidad-note" aria-live="polite">Selecciona un día o un periodo. Por defecto se descuentan 8 horas por cada día laborable; puedes cambiar las horas para registrar reducciones parciales.</p>
+          <p class="vacation-range-note" id="paternidad-note" aria-live="polite">Selecciona un día o un periodo. Por defecto se descuentan 8 horas por cada día laborable; puedes cambiar las horas para registrar reducciones parciales. Si introduces 0 horas, se elimina el permiso de los días laborables seleccionados.</p>
         </div>
       </div>
     </section>
@@ -5725,14 +5725,17 @@
     document.getElementById('paternidad-next').addEventListener('click',()=>moverPaternidadMes(1));
     document.getElementById('paternidad-clear').addEventListener('click',()=>{paternidadStart='';paternidadEnd='';paternidadInput.value='8';document.getElementById('paternidad-save').disabled=true;document.getElementById('paternidad-note').textContent='Selección limpiada. Selecciona un día o un periodo.';renderPaternidad();});
     document.getElementById('paternidad-save').addEventListener('click',()=>{
-      if(!paternidadStart)return;const hours=Math.max(0,Math.min(8,Number(paternidadInput.value)||0));if(hours<=0){toast('Introduce un número de horas válido.');return;}
-      const end=paternidadEnd||paternidadStart;let saved=0;
+      if(!paternidadStart)return;const hours=Math.max(0,Math.min(8,Number(paternidadInput.value)||0));
+      const end=paternidadEnd||paternidadStart;let saved=0,removed=0;
       for(let d=new Date(paternidadStart+'T12:00:00'),fin=new Date(end+'T12:00:00');d<=fin;d.setDate(d.getDate()+1)){
         if(d.getDay()===0||d.getDay()===6)continue;
-        const iso=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');paternidadHoras[iso]=hours;saved++;
+        const iso=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+        if(hours===0){if(Object.prototype.hasOwnProperty.call(paternidadHoras,iso)){delete paternidadHoras[iso];removed++;}}
+        else{paternidadHoras[iso]=hours;saved++;}
       }
       localStorage.setItem(PATERNIDAD_KEY,JSON.stringify(paternidadHoras));paternidadStart='';paternidadEnd='';document.getElementById('paternidad-save').disabled=true;
-      document.getElementById('paternidad-note').textContent='Permiso guardado. Puedes seleccionar otro día o periodo.';renderPaternidad();toast(saved+' día(s) laborable(s) guardados.');
+      if(hours===0){document.getElementById('paternidad-note').textContent='Permiso eliminado de los días laborables seleccionados.';renderPaternidad();toast(removed+' día(s) de permiso eliminados.');}
+      else{document.getElementById('paternidad-note').textContent='Permiso guardado. Puedes seleccionar otro día o periodo.';renderPaternidad();toast(saved+' día(s) laborable(s) guardados.');}
     });
     (function(){const surface=document.getElementById('paternidad-calendar-surface');let x=0,y=0,valid=false;
       surface.addEventListener('touchstart',e=>{if(e.touches.length!==1){valid=false;return;}x=e.touches[0].clientX;y=e.touches[0].clientY;valid=true;},{passive:true});
