@@ -5984,11 +5984,11 @@
     // registra solo lunes-viernes, omite vacaciones y festivos de Cambados, y conserva
     // cualquier dato que el usuario ya hubiera introducido manualmente.
     (function aplicarPlanPaternidadCambados2027(){
-      const marker='controlPaternidadPlanCambados2027_v1';
+      const marker='controlPaternidadPlanCambados2027_v2';
       if(localStorage.getItem(marker)==='1')return;
       const festivos=new Set(['2027-02-09','2027-03-19','2027-03-25','2027-03-26','2027-05-17','2027-07-16']);
       const tramos=[
-        {desde:'2027-02-01',hasta:'2027-03-05',horas:2},
+        {desde:'2027-01-22',hasta:'2027-03-05',horas:2},
         {desde:'2027-03-29',hasta:'2027-06-11',horas:2},
         {desde:'2027-06-14',hasta:'2027-08-01',horas:8}
       ];
