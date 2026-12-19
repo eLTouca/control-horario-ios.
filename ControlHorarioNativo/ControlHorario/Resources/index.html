@@ -3043,7 +3043,14 @@
         if (window.webkit?.messageHandlers?.backup) {
           window.webkit.messageHandlers.backup.postMessage({
             action: 'update',
-            data: JSON.stringify({ registros, config, asistencias })
+            data: JSON.stringify({ registros, config, asistencias, paternidad: {
+              horas: localStorage.getItem('controlPaternidadHoras_v1'),
+              config: localStorage.getItem('controlPaternidadConfig_v1'),
+              extraMs: localStorage.getItem('controlPaternidadHorasExtra_v1'),
+              horario: localStorage.getItem('controlPaternidadHorario_v1'),
+              eventos: localStorage.getItem('controlPaternidadEventos_v1'),
+              objetivo: localStorage.getItem('controlPaternidadObjetivoHoras_v1')
+            } })
           });
         }
       }, 600);
@@ -5236,11 +5243,16 @@
           if (data.registros) registros = data.registros;
           if (data.config) config = { ...config, ...data.config };
           if (data.asistencias && typeof data.asistencias === 'object') { asistencias = data.asistencias; localStorage.setItem(ASISTENCIA_KEY, JSON.stringify(asistencias)); }
+          if(data.paternidad&&typeof data.paternidad==='object'){
+            const mapa={horas:'controlPaternidadHoras_v1',config:'controlPaternidadConfig_v1',extraMs:'controlPaternidadHorasExtra_v1',horario:'controlPaternidadHorario_v1',eventos:'controlPaternidadEventos_v1',objetivo:'controlPaternidadObjetivoHoras_v1'};
+            Object.entries(mapa).forEach(([campo,clave])=>{if(data.paternidad[campo]!=null)localStorage.setItem(clave,data.paternidad[campo]);});
+          }
           saveData();
           saveConfig();
           actualizarStats();
           renderLista();
           toast('Datos importados');
+          if(data.paternidad)window.setTimeout(()=>location.reload(),500);
         } catch {
           toast('Error al importar el archivo');
         }
@@ -6007,6 +6019,13 @@
       const {jsPDF}=window.jspdf,doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
       const inicio=new Date(desde+'T12:00:00'),fin=new Date(hasta+'T12:00:00');
       const filas=[];let totalPermiso=0,totalGpsMs=0,totalExtra=0,diasPermiso=0,diasExtra=0,diasConDatos=0;
+      const eventosInforme=paternidadEventos.filter(e=>{const f=hoyFecha(new Date(Number(e.timestamp)));return f>=desde&&f<=hasta;}).sort((a,b)=>a.timestamp-b.timestamp);
+      const duracionPorEvento=new Map();
+      for(let i=0;i<eventosInforme.length;i++){
+        const e=eventosInforme[i];if(e.tipo!=='entrada')continue;
+        const salidaEvento=eventosInforme.slice(i+1).find(x=>x.tipo==='salida');
+        if(salidaEvento)duracionPorEvento.set(e.id,Math.max(0,Number(salidaEvento.timestamp)-Number(e.timestamp)));
+      }
       const entrada=paternidadHorario.inicio||'07:00',salida=paternidadHorario.fin||'15:00';
       const entradaMin=paternidadMinutosHora(entrada),salidaMin=paternidadMinutosHora(salida);
       const finJornada=salidaMin>=entradaMin?salidaMin:salidaMin+1440;
@@ -6079,10 +6098,20 @@
         margin:{left:14,right:14,bottom:18},
         didDrawPage:()=>{if(doc.internal.getNumberOfPages()>1)cabeceraPaternidad('Informe de Paternidad',periodo);}
       });
+      let yEventos=doc.lastAutoTable.finalY+8;
+      if(yEventos>165){doc.addPage();cabeceraPaternidad('Registro de entradas y salidas',periodo);yEventos=48;}
+      doc.setFont('helvetica','bold');doc.setFontSize(8);doc.setTextColor(...PDF_COLORES.gris);doc.text('MARCAS DE TIEMPO · DETECCIONES GPS/iOS Y CORRECCIONES MANUALES',14,yEventos);
+      yEventos+=4;
+      const filasEventos=eventosInforme.map(e=>{
+        const d=new Date(Number(e.timestamp));
+        const dur=duracionPorEvento.get(e.id);
+        return [formatFecha(hoyFecha(d)),d.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',second:'2-digit'}),e.tipo==='entrada'?'Entrada':'Salida',e.origen==='manual'?'Corrección manual':e.origen==='recuperacion'?'Estado recuperado por iOS':'Detección GPS/iOS',dur==null?'—':formatNum(dur/3600000,2)+' h'];
+      });
+      doc.autoTable({startY:yEventos,head:[['Fecha','Hora detectada','Movimiento','Origen','Tiempo hasta salida']],body:filasEventos.length?filasEventos:[['—','—','Sin registros','—','—']],theme:'grid',styles:{font:'helvetica',fontSize:7,cellPadding:2,textColor:PDF_COLORES.texto,lineColor:PDF_COLORES.linea,lineWidth:.15},headStyles:{fillColor:PDF_COLORES.navy,textColor:255,fontStyle:'bold'},margin:{left:14,right:14,bottom:18}});
       const notaY=doc.lastAutoTable.finalY+7;
       if(notaY>185){doc.addPage();cabeceraPaternidad('Notas del informe',periodo);}
       doc.setFont('helvetica','normal');doc.setFontSize(7);doc.setTextColor(...PDF_COLORES.gris);
-      const nota='Nota: el tiempo GPS refleja únicamente el acumulado guardado por el control de horas extra de Paternidad. Las horas exactas de llegada y salida no están almacenadas y aparecen como no disponibles; la salida calculada es una previsión según las horas de permiso guardadas y el horario configurado. Las horas extra computadas aplican el umbral y margen configurados para el cálculo de Paternidad.';
+      const nota='Nota: las marcas reflejan la hora en que iOS detectó la entrada o salida de la geovalla, no necesariamente el instante físico exacto del cruce. Las correcciones manuales aparecen identificadas. El tiempo GPS acumulado y las horas extra computadas son cálculos independientes basados en la permanencia detectada, el horario y la reducción registrada.';
       doc.text(doc.splitTextToSize(nota,269),14,notaY>185?52:notaY);
       const paginas=doc.internal.getNumberOfPages();
       for(let pagina=1;pagina<=paginas;pagina++){
