@@ -5956,7 +5956,7 @@
     })();
 
     function fechaInformePaternidadDefault(){
-      const fechas=Object.keys(paternidadHoras||{}).concat(Object.keys(paternidadExtraMs||{})).filter(f=>/^\\d{4}-\\d{2}-\\d{2}$/.test(f)).sort();
+      const fechas=Object.keys(paternidadHoras||{}).concat(Object.keys(paternidadExtraMs||{})).filter(f=>/^\d{4}-\d{2}-\d{2}$/.test(f)).sort();
       return fechas[0]||hoy().slice(0,8)+'01';
     }
     const paternidadInformeDesde=document.getElementById('paternidad-informe-desde');
@@ -5999,7 +5999,13 @@
         ]);
       }
       const periodo=formatFecha(desde)+' — '+formatFecha(hasta);
-      pdfCabecera(doc,'Informe de Paternidad',periodo);
+      const cabeceraPaternidad=(titulo,subtitulo)=>{
+        doc.setFillColor(...PDF_COLORES.navy);doc.rect(0,0,297,39,'F');
+        doc.setFillColor(...PDF_COLORES.turquesa);doc.rect(0,39,297,2.5,'F');
+        doc.setTextColor(...PDF_COLORES.blanco);doc.setFont('helvetica','bold');doc.setFontSize(9);doc.text('CONTROL HORARIO · PATERNIDAD',14,12);
+        doc.setFontSize(19);doc.text(titulo,14,24);doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(218,228,242);doc.text(subtitulo,14,32);
+      };
+      cabeceraPaternidad('Informe de Paternidad',periodo);
       let y=48;
       doc.setFillColor(...PDF_COLORES.claro);doc.roundedRect(14,y,269,25,2,2,'F');
       const tarjetas=[
@@ -6036,14 +6042,21 @@
         alternateRowStyles:{fillColor:[248,250,252]},
         columnStyles:{0:{cellWidth:31},1:{cellWidth:31},2:{cellWidth:29},3:{cellWidth:29},4:{cellWidth:31},5:{cellWidth:34},6:{cellWidth:31}},
         margin:{left:14,right:14,bottom:18},
-        didDrawPage:()=>{if(doc.internal.getNumberOfPages()>1)pdfCabecera(doc,'Informe de Paternidad',periodo);}
+        didDrawPage:()=>{if(doc.internal.getNumberOfPages()>1)cabeceraPaternidad('Informe de Paternidad',periodo);}
       });
       const notaY=doc.lastAutoTable.finalY+7;
-      if(notaY>185){doc.addPage();pdfCabecera(doc,'Notas del informe',periodo);}
+      if(notaY>185){doc.addPage();cabeceraPaternidad('Notas del informe',periodo);}
       doc.setFont('helvetica','normal');doc.setFontSize(7);doc.setTextColor(...PDF_COLORES.gris);
       const nota='Nota: el tiempo GPS refleja únicamente el acumulado guardado por el control de horas extra de Paternidad. Las horas exactas de llegada y salida no están almacenadas y aparecen como no disponibles; la salida calculada es una previsión según las horas de permiso guardadas y el horario configurado. Las horas extra computadas aplican el umbral y margen configurados para el cálculo de Paternidad.';
       doc.text(doc.splitTextToSize(nota,269),14,notaY>185?52:notaY);
-      pdfPiePaginas(doc);
+      const paginas=doc.internal.getNumberOfPages();
+      for(let pagina=1;pagina<=paginas;pagina++){
+        doc.setPage(pagina);const alto=doc.internal.pageSize.getHeight();
+        doc.setDrawColor(...PDF_COLORES.linea);doc.line(14,alto-13,283,alto-13);
+        doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(...PDF_COLORES.gris);
+        doc.text('Informe basado exclusivamente en los registros de Paternidad',14,alto-7);
+        doc.text('Página '+pagina+' de '+paginas,283,alto-7,{align:'right'});
+      }
       return {doc,nombreArchivo:'informe-paternidad_'+desde+'_'+hasta+'.pdf'};
     }
     const paternidadInformeBtn=document.getElementById('paternidad-generar-informe');
