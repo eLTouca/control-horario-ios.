@@ -5822,7 +5822,7 @@
         if(d.getDay()!==0&&d.getDay()!==6&&reduccion>0){
           const entrada=paternidadMinutosHora(paternidadHorario.inicio),salida=paternidadMinutosHora(paternidadHorario.fin);
           const finJornada=salida>=entrada?salida:salida+1440;
-          const salidaReducida=Math.max(entrada,finJornada-reduccion);
+          const salidaReducida=Math.max(entrada,finJornada-reduccion*60);
           const limiteEntrada=mid.getTime()+entrada*60000,limiteSalida=mid.getTime()+salidaReducida*60000;
           total+=Math.max(0,Math.min(tramoFin,limiteEntrada)-cursor);
           total+=Math.max(0,tramoFin-Math.max(cursor,limiteSalida));
@@ -5921,7 +5921,7 @@
       const fechaRef=paternidadStart||hoy(),reduccionRef=Math.max(0,Number(paternidadHoras[fechaRef])||0);
       const entradaRef=paternidadMinutosHora(paternidadHorario.inicio),salidaRef=paternidadMinutosHora(paternidadHorario.fin);
       const finRef=salidaRef>=entradaRef?salidaRef:salidaRef+1440;
-      const salidaCalculada=Math.max(entradaRef,finRef-reduccionRef);
+      const salidaCalculada=Math.max(entradaRef,finRef-reduccionRef*60);
       const salidaTexto=String(Math.floor(salidaCalculada/60)%24).padStart(2,'0')+':'+String(salidaCalculada%60).padStart(2,'0');
       const salidaEl=document.getElementById('paternidad-salida-calculada'),salidaLabel=document.getElementById('paternidad-salida-label'),salidaDetalle=document.getElementById('paternidad-salida-detalle');
       if(salidaEl)salidaEl.textContent=salidaTexto;
@@ -6079,7 +6079,7 @@
         let ms=Math.max(0,Number(paternidadExtraMs[iso])||0);
         if(iso===hoy()&&geoState.inside&&paternidadExtraLastTick!=null)ms+=paternidadExtraEntre(paternidadExtraLastTick,Date.now());
         const minutosGps=ms/60000,extra=minutosToHorasExtraEnteras(minutosGps);
-        const salidaReducida=Math.max(entradaMin,finJornada-permiso);
+        const salidaReducida=Math.max(entradaMin,finJornada-permiso*60);
         const salidaCalc=String(Math.floor(salidaReducida/60)%24).padStart(2,'0')+':'+String(salidaReducida%60).padStart(2,'0');
         const finPrevisto=String(Math.floor(finJornada/60)%24).padStart(2,'0')+':'+String(finJornada%60).padStart(2,'0');
         const esFinSemana=d.getDay()===0||d.getDay()===6;
