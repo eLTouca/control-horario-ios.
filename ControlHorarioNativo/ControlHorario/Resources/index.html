@@ -2539,7 +2539,7 @@
       </div>
       <div class="card" id="paternidad-eventos-card">
         <h2>Registro de entradas y salidas</h2>
-        <p class="note">Se guardan las marcas de tiempo detectadas por iOS. Puedes añadir una marca manual si el GPS no detectó un movimiento. Las marcas manuales quedan identificadas como correcciones.</p>
+        <p class="note">Las marcas de entrada y salida, tanto GPS como manuales, intervienen en el cálculo cuando forman una sesión completa. Las correcciones sustituyen el total automático de ese día para evitar duplicidades.</p>
         <div class="geo-horario-grid">
           <div class="form-group"><label for="paternidad-evento-tipo">Tipo de registro</label><select id="paternidad-evento-tipo"><option value="entrada">Entrada al trabajo</option><option value="salida">Salida del trabajo</option></select></div>
           <div class="form-group"><label for="paternidad-evento-fecha">Fecha y hora</label><input id="paternidad-evento-fecha" type="datetime-local" step="1"></div>
@@ -3049,6 +3049,7 @@
               extraMs: localStorage.getItem('controlPaternidadHorasExtra_v1'),
               horario: localStorage.getItem('controlPaternidadHorario_v1'),
               eventos: localStorage.getItem('controlPaternidadEventos_v1'),
+              diasCalculados: localStorage.getItem('controlPaternidadDiasCalculados_v1'),
               objetivo: localStorage.getItem('controlPaternidadObjetivoHoras_v1')
             } })
           });
@@ -5222,6 +5223,7 @@
         extraMs: localStorage.getItem('controlPaternidadHorasExtra_v1'),
         horario: localStorage.getItem('controlPaternidadHorario_v1'),
         eventos: localStorage.getItem('controlPaternidadEventos_v1'),
+        diasCalculados: localStorage.getItem('controlPaternidadDiasCalculados_v1'),
         objetivo: localStorage.getItem('controlPaternidadObjetivoHoras_v1')
       } }, null, 2);
       if (window.webkit?.messageHandlers?.backup) {
@@ -5251,7 +5253,7 @@
           if (data.config) config = { ...config, ...data.config };
           if (data.asistencias && typeof data.asistencias === 'object') { asistencias = data.asistencias; localStorage.setItem(ASISTENCIA_KEY, JSON.stringify(asistencias)); }
           if(data.paternidad&&typeof data.paternidad==='object'){
-            const mapa={horas:'controlPaternidadHoras_v1',config:'controlPaternidadConfig_v1',extraMs:'controlPaternidadHorasExtra_v1',horario:'controlPaternidadHorario_v1',eventos:'controlPaternidadEventos_v1',objetivo:'controlPaternidadObjetivoHoras_v1'};
+            const mapa={horas:'controlPaternidadHoras_v1',config:'controlPaternidadConfig_v1',extraMs:'controlPaternidadHorasExtra_v1',horario:'controlPaternidadHorario_v1',eventos:'controlPaternidadEventos_v1',diasCalculados:'controlPaternidadDiasCalculados_v1',objetivo:'controlPaternidadObjetivoHoras_v1'};
             Object.entries(mapa).forEach(([campo,clave])=>{if(data.paternidad[campo]!=null)localStorage.setItem(clave,data.paternidad[campo]);});
           }
           saveData();
@@ -5794,7 +5796,7 @@
     const PATERNIDAD_KEY='controlPaternidadHoras_v1',PATERNIDAD_CONFIG_KEY='controlPaternidadConfig_v1';
     const PATERNIDAD_EXTRA_KEY='controlPaternidadHorasExtra_v1',PATERNIDAD_HORARIO_KEY='controlPaternidadHorario_v1',PATERNIDAD_EVENTOS_KEY='controlPaternidadEventos_v1';
     let paternidadEventos=[];try{paternidadEventos=JSON.parse(localStorage.getItem(PATERNIDAD_EVENTOS_KEY)||'[]');if(!Array.isArray(paternidadEventos))paternidadEventos=[];}catch(_){paternidadEventos=[];}
-    function guardarPaternidadEventos(){paternidadEventos.sort((a,b)=>a.timestamp-b.timestamp);localStorage.setItem(PATERNIDAD_EVENTOS_KEY,JSON.stringify(paternidadEventos));scheduleBackupUpdate();renderPaternidadEventos();}
+    function guardarPaternidadEventos(){paternidadEventos.sort((a,b)=>a.timestamp-b.timestamp);localStorage.setItem(PATERNIDAD_EVENTOS_KEY,JSON.stringify(paternidadEventos));recalcularPaternidadDesdeEventos();scheduleBackupUpdate();renderPaternidadEventos();}
     function registrarPaternidadEvento(tipo,timestamp,origen='gps'){
       const ts=Number(timestamp);if(!Number.isFinite(ts)||ts<=0)return false;
       const duplicado=paternidadEventos.some(e=>e.tipo===tipo&&Math.abs(Number(e.timestamp)-ts)<2000);
@@ -5829,6 +5831,32 @@
       }
       return total;
     }
+    // Los días reconciliados usan las sesiones cerradas del historial como fuente única,
+    // evitando sumar de nuevo el mismo tiempo mediante el temporizador GPS.
+    let paternidadDiasCalculados={};
+    try{paternidadDiasCalculados=JSON.parse(localStorage.getItem('controlPaternidadDiasCalculados_v1')||'{}')||{};}catch(_){paternidadDiasCalculados={};}
+    function recalcularPaternidadDesdeEventos(){
+      if(!Array.isArray(paternidadEventos)||!paternidadExtraMs)return;
+      const orden=[...paternidadEventos].filter(e=>Number.isFinite(Number(e.timestamp))&&Number(e.timestamp)>0).sort((a,b)=>Number(a.timestamp)-Number(b.timestamp));
+      const pares=[],emparejados=new Set();let abierta=null,estructuraValida=true;
+      for(const e of orden){
+        if(e.tipo==='entrada'){if(abierta){estructuraValida=false;break;}abierta=e;}
+        else if(e.tipo==='salida'){if(!abierta||Number(e.timestamp)<=Number(abierta.timestamp)){estructuraValida=false;break;}pares.push({entrada:abierta,salida:e});emparejados.add(abierta.id);emparejados.add(e.id);abierta=null;}
+      }
+      if(abierta)estructuraValida=false;
+      if(!estructuraValida)return;
+      const diasObjetivo=new Set(orden.filter(e=>e.origen==='manual').map(e=>hoyFecha(new Date(Number(e.timestamp)))));
+      if(!diasObjetivo.size)return;
+      for(const dia of diasObjetivo){
+        const marcasDia=orden.filter(e=>hoyFecha(new Date(Number(e.timestamp)))===dia);
+        if(!marcasDia.length||marcasDia.some(e=>!emparejados.has(e.id)))continue;
+        const inicioDia=new Date(dia+'T00:00:00').getTime(),finDia=inicioDia+86400000;let totalDia=0;
+        for(const par of pares){const a=Math.max(inicioDia,Number(par.entrada.timestamp)),b=Math.min(finDia,Number(par.salida.timestamp));if(b>a)totalDia+=paternidadExtraEntre(a,b);}
+        paternidadDiasCalculados[dia]=totalDia;paternidadExtraMs[dia]=totalDia;
+      }
+      localStorage.setItem('controlPaternidadDiasCalculados_v1',JSON.stringify(paternidadDiasCalculados));
+      localStorage.setItem(PATERNIDAD_EXTRA_KEY,JSON.stringify(paternidadExtraMs));scheduleBackupUpdate();renderPaternidadExtra();
+    }
     function paternidadTickExtra(now=Date.now()){
       if(!geoState.inside){paternidadExtraLastTick=now;return;}
       if(paternidadExtraLastTick==null)paternidadExtraLastTick=Number(geoState.lastTick)||now;
@@ -5836,7 +5864,7 @@
         let cursor=paternidadExtraLastTick;
         while(cursor<now){
           const d=new Date(cursor),next=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1),end=Math.min(now,next.getTime()),iso=hoyFecha(d);
-          const add=paternidadExtraEntre(cursor,end);
+          const add=Object.prototype.hasOwnProperty.call(paternidadDiasCalculados,iso)?0:paternidadExtraEntre(cursor,end);
           if(add>0)paternidadExtraMs[iso]=(Number(paternidadExtraMs[iso])||0)+add;
           cursor=end;
         }
@@ -5890,7 +5918,7 @@
       if(salidaEl)salidaEl.textContent=salidaTexto;
       if(salidaLabel)salidaLabel.textContent=fechaRef===hoy()?'Salida prevista hoy':'Salida prevista · '+formatFecha(fechaRef);
       if(salidaDetalle)salidaDetalle.textContent=reduccionRef>0?'Reducción guardada: '+formatNum(reduccionRef,1)+' h. La salida se adelanta automáticamente.': 'Sin reducción guardada para este día: se mantiene el horario habitual.';
-      const liveMs=geoState.inside&&paternidadExtraLastTick!=null?paternidadExtraEntre(paternidadExtraLastTick,Date.now()):0;
+      const liveMs=geoState.inside&&paternidadExtraLastTick!=null&&!Object.prototype.hasOwnProperty.call(paternidadDiasCalculados,hoy())?paternidadExtraEntre(paternidadExtraLastTick,Date.now()):0;
       const total=Object.entries(paternidadExtraMs).reduce((a,[fecha,ms])=>a+minutosToHorasExtraEnteras(Math.max(0,Number(ms)||0)/60000),0);
       const hoyHoras=minutosToHorasExtraEnteras(((Number(paternidadExtraMs[hoy()])||0)+liveMs)/60000);
       const totalEl=document.getElementById('paternidad-extra-total'),hoyEl=document.getElementById('paternidad-extra-hoy'),status=document.getElementById('paternidad-extra-status');
@@ -6149,7 +6177,7 @@
       const valor=paternidadEventoFechaInput?.value,tipo=document.getElementById('paternidad-evento-tipo')?.value;
       if(!valor||!['entrada','salida'].includes(tipo)){toast('Indica el tipo y la fecha/hora del registro');return;}
       const fecha=new Date(valor);if(!Number.isFinite(fecha.getTime())){toast('La fecha y hora no son válidas');return;}
-      registrarPaternidadEvento(tipo,fecha.getTime(),'manual');toast('Registro manual añadido al historial');
+      registrarPaternidadEvento(tipo,fecha.getTime(),'manual');recalcularPaternidadDesdeEventos();toast('Registro manual añadido; el cálculo se actualiza al completar la pareja entrada/salida');
     });
     renderPaternidadEventos();
     renderPaternidad();
