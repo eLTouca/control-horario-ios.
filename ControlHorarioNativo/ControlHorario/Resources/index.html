@@ -2537,6 +2537,16 @@
         </div>
         <p class="note" id="paternidad-extra-status" aria-live="polite">Configura tu horario. Para contar horas extra también debe estar activada la zona de trabajo en Ubicación.</p>
       </div>
+      <div class="paternidad-report-tools" style="margin-top:1rem;padding:.8rem .9rem;border:1px solid var(--border);border-radius:14px;background:var(--card);">
+        <div style="font-size:.82rem;font-weight:700;color:var(--text);margin-bottom:.2rem;">Informe de Paternidad</div>
+        <p class="note" style="margin:.1rem 0 .65rem;font-size:.72rem;">Exporta únicamente los permisos, reducciones y horas extra registrados en esta pestaña.</p>
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem;">
+          <div class="form-group" style="margin:0;"><label for="paternidad-informe-desde">Desde</label><input id="paternidad-informe-desde" type="date" style="width:100%;min-width:0;"></div>
+          <div class="form-group" style="margin:0;"><label for="paternidad-informe-hasta">Hasta</label><input id="paternidad-informe-hasta" type="date" style="width:100%;min-width:0;"></div>
+        </div>
+        <button type="button" class="btn btn-primary" id="paternidad-generar-informe" style="width:100%;margin-top:.65rem;min-height:42px;">Generar informe PDF</button>
+        <p class="note" style="font-size:.68rem;margin:.5rem 0 0;">Las horas exactas de llegada y salida no se almacenan actualmente en el registro de Paternidad; el informe las identificará como no disponibles y no las estimará.</p>
+      </div>
     </section>
 
     <!-- PANEL RÁPIDO (iPhone / Apple Watch companion) -->
@@ -5944,6 +5954,111 @@
       surface.addEventListener('touchstart',e=>{if(e.touches.length!==1){valid=false;return;}x=e.touches[0].clientX;y=e.touches[0].clientY;valid=true;},{passive:true});
       surface.addEventListener('touchend',e=>{if(!valid||e.changedTouches.length!==1)return;valid=false;const dx=e.changedTouches[0].clientX-x,dy=e.changedTouches[0].clientY-y;if(Math.abs(dx)>=45&&Math.abs(dx)>Math.abs(dy)*1.25)moverPaternidadMes(dx<0?1:-1);},{passive:true});
     })();
+
+    function fechaInformePaternidadDefault(){
+      const fechas=Object.keys(paternidadHoras||{}).concat(Object.keys(paternidadExtraMs||{})).filter(f=>/^\\d{4}-\\d{2}-\\d{2}$/.test(f)).sort();
+      return fechas[0]||hoy().slice(0,8)+'01';
+    }
+    const paternidadInformeDesde=document.getElementById('paternidad-informe-desde');
+    const paternidadInformeHasta=document.getElementById('paternidad-informe-hasta');
+    if(paternidadInformeDesde)paternidadInformeDesde.value=fechaInformePaternidadDefault();
+    if(paternidadInformeHasta)paternidadInformeHasta.value=hoy();
+
+    function construirInformePaternidad(){
+      const desde=paternidadInformeDesde?.value,hasta=paternidadInformeHasta?.value;
+      if(!desde||!hasta){toast('Selecciona las dos fechas del informe');return null;}
+      if(hasta<desde){toast('La fecha final no puede ser anterior a la inicial');return null;}
+      if(!window.jspdf?.jsPDF){toast('No se ha podido cargar el generador PDF');return null;}
+      const {jsPDF}=window.jspdf,doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
+      const inicio=new Date(desde+'T12:00:00'),fin=new Date(hasta+'T12:00:00');
+      const filas=[];let totalPermiso=0,totalGpsMs=0,totalExtra=0,diasPermiso=0,diasExtra=0,diasConDatos=0;
+      const entrada=paternidadHorario.inicio||'07:00',salida=paternidadHorario.fin||'15:00';
+      const entradaMin=paternidadMinutosHora(entrada),salidaMin=paternidadMinutosHora(salida);
+      const finJornada=salidaMin>=entradaMin?salidaMin:salidaMin+1440;
+      const solapa=(a,b,c,d)=>Math.max(0,Math.min(b,d)-Math.max(a,c));
+      for(let d=new Date(inicio);d<=fin;d.setDate(d.getDate()+1)){
+        const iso=hoyFecha(d),permiso=Math.max(0,Number(paternidadHoras[iso])||0);
+        let ms=Math.max(0,Number(paternidadExtraMs[iso])||0);
+        if(iso===hoy()&&geoState.inside&&paternidadExtraLastTick!=null)ms+=paternidadExtraEntre(paternidadExtraLastTick,Date.now());
+        const minutosGps=ms/60000,extra=minutosToHorasExtraEnteras(minutosGps);
+        const salidaReducida=Math.max(entradaMin,finJornada-permiso);
+        const salidaCalc=String(Math.floor(salidaReducida/60)%24).padStart(2,'0')+':'+String(salidaReducida%60).padStart(2,'0');
+        const finPrevisto=String(Math.floor(finJornada/60)%24).padStart(2,'0')+':'+String(finJornada%60).padStart(2,'0');
+        const esFinSemana=d.getDay()===0||d.getDay()===6;
+        totalPermiso+=permiso;totalGpsMs+=ms;totalExtra+=extra;
+        if(permiso>0){diasPermiso++;diasConDatos++;}
+        if(extra>0){diasExtra++;if(permiso<=0)diasConDatos++;}
+        filas.push([
+          formatFecha(iso),
+          permiso>0?formatNum(permiso,1)+' h':'—',
+          entrada,
+          finPrevisto,
+          permiso>0?salidaCalc:finPrevisto,
+          minutosGps>0?formatNum(minutosGps,0)+' min':'—',
+          extra>0?formatNum(extra,0)+' h':'—'
+        ]);
+      }
+      const periodo=formatFecha(desde)+' — '+formatFecha(hasta);
+      pdfCabecera(doc,'Informe de Paternidad',periodo);
+      let y=48;
+      doc.setFillColor(...PDF_COLORES.claro);doc.roundedRect(14,y,269,25,2,2,'F');
+      const tarjetas=[
+        ['HORAS DE PERMISO',formatNum(totalPermiso,1)+' h'],
+        ['TIEMPO GPS EN FRANJAS EXTRA',formatNum(totalGpsMs/3600000,2)+' h'],
+        ['HORAS EXTRA COMPUTADAS',formatNum(totalExtra,0)+' h'],
+        ['DÍAS CON PERMISO / EXTRA',diasPermiso+' / '+diasExtra]
+      ];
+      const w=64;
+      tarjetas.forEach((t,i)=>{
+        const x=18+i*66;
+        doc.setFont('helvetica','bold');doc.setFontSize(7);doc.setTextColor(...PDF_COLORES.gris);doc.text(t[0],x,y+8);
+        doc.setFontSize(12);doc.setTextColor(...PDF_COLORES.texto);doc.text(t[1],x,y+17);
+      });
+      y+=33;
+      doc.setFont('helvetica','bold');doc.setFontSize(8);doc.setTextColor(...PDF_COLORES.gris);
+      doc.text('CONFIGURACIÓN DE HORARIO DE PATERNIDAD',14,y);
+      y+=4;
+      doc.autoTable({
+        startY:y,theme:'grid',body:[['Entrada habitual',entrada,'Salida habitual',finPrevisto],['Regla de horas extra','Tiempo GPS dentro de la zona fuera del horario ordinario y/o después de la salida reducida','Llegada y salida reales','No se guardan horas exactas de cada evento en el historial de Paternidad']],
+        styles:{font:'helvetica',fontSize:7.5,cellPadding:2.5,textColor:PDF_COLORES.texto,lineColor:PDF_COLORES.linea,lineWidth:.15,overflow:'linebreak'},
+        columnStyles:{0:{cellWidth:34,fontStyle:'bold'},1:{cellWidth:74},2:{cellWidth:34,fontStyle:'bold'},3:{cellWidth:123}},
+        margin:{left:14,right:14}
+      });
+      y=doc.lastAutoTable.finalY+8;
+      doc.setFont('helvetica','bold');doc.setFontSize(8);doc.setTextColor(...PDF_COLORES.gris);doc.text('DESGLOSE DIARIO · DATOS EXCLUSIVOS DE PATERNIDAD',14,y);
+      y+=4;
+      doc.autoTable({
+        startY:y,head:[['Fecha','Permiso / reducción','Entrada prevista','Salida habitual','Salida calculada','Tiempo GPS extra','Extra computada']],
+        body:filas,
+        theme:'grid',
+        styles:{font:'helvetica',fontSize:7,cellPadding:2,textColor:PDF_COLORES.texto,lineColor:PDF_COLORES.linea,lineWidth:.15,overflow:'linebreak',valign:'middle'},
+        headStyles:{fillColor:PDF_COLORES.navy,textColor:255,fontStyle:'bold',fontSize:7},
+        alternateRowStyles:{fillColor:[248,250,252]},
+        columnStyles:{0:{cellWidth:31},1:{cellWidth:31},2:{cellWidth:29},3:{cellWidth:29},4:{cellWidth:31},5:{cellWidth:34},6:{cellWidth:31}},
+        margin:{left:14,right:14,bottom:18},
+        didDrawPage:()=>{if(doc.internal.getNumberOfPages()>1)pdfCabecera(doc,'Informe de Paternidad',periodo);}
+      });
+      const notaY=doc.lastAutoTable.finalY+7;
+      if(notaY>185){doc.addPage();pdfCabecera(doc,'Notas del informe',periodo);}
+      doc.setFont('helvetica','normal');doc.setFontSize(7);doc.setTextColor(...PDF_COLORES.gris);
+      const nota='Nota: el tiempo GPS refleja únicamente el acumulado guardado por el control de horas extra de Paternidad. Las horas exactas de llegada y salida no están almacenadas y aparecen como no disponibles; la salida calculada es una previsión según las horas de permiso guardadas y el horario configurado. Las horas extra computadas aplican el umbral y margen configurados para el cálculo de Paternidad.';
+      doc.text(doc.splitTextToSize(nota,269),14,notaY>185?52:notaY);
+      pdfPiePaginas(doc);
+      return {doc,nombreArchivo:'informe-paternidad_'+desde+'_'+hasta+'.pdf'};
+    }
+    const paternidadInformeBtn=document.getElementById('paternidad-generar-informe');
+    if(paternidadInformeBtn)paternidadInformeBtn.addEventListener('click',()=>{
+      const result=construirInformePaternidad();if(!result)return;
+      if(pdfPendiente?.url)URL.revokeObjectURL(pdfPendiente.url);
+      const url=URL.createObjectURL(result.doc.output('blob'));
+      pdfPendiente={doc:result.doc,nombreArchivo:result.nombreArchivo,url};
+      const frame=document.getElementById('pdf-preview-frame'),box=document.getElementById('pdf-preview-box');
+      if(frame)frame.src=url+'#zoom=page-width';
+      if(box){box.classList.add('visible');box.scrollIntoView({behavior:'smooth',block:'start'});}
+      enviarPdfAIOS(result.doc,result.nombreArchivo,'preview');
+      toast('Informe de Paternidad listo para revisar y guardar');
+    });
+
     renderPaternidad();
     renderPaternidadExtra();
     if(geoState.inside)paternidadExtraLastTick=Number(geoState.lastTick)||Date.now();
