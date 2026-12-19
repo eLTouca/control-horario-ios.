@@ -5846,13 +5846,22 @@
       if(abierta)estructuraValida=false;
       if(!estructuraValida)return;
       const diasObjetivo=new Set(orden.filter(e=>e.origen==='manual').map(e=>hoyFecha(new Date(Number(e.timestamp)))));
-      if(!diasObjetivo.size)return;
+      // Si se elimina una corrección manual, recupera el acumulado GPS que había antes de sustituirlo.
+      for(const dia of Object.keys(paternidadDiasCalculados)){
+        if(!diasObjetivo.has(dia)){
+          const guardado=paternidadDiasCalculados[dia];
+          paternidadExtraMs[dia]=guardado&&typeof guardado==='object'?Math.max(0,Number(guardado.originalMs)||0):Math.max(0,Number(paternidadExtraMs[dia])||0);
+          delete paternidadDiasCalculados[dia];
+        }
+      }
       for(const dia of diasObjetivo){
         const marcasDia=orden.filter(e=>hoyFecha(new Date(Number(e.timestamp)))===dia);
         if(!marcasDia.length||marcasDia.some(e=>!emparejados.has(e.id)))continue;
         const inicioDia=new Date(dia+'T00:00:00').getTime(),finDia=inicioDia+86400000;let totalDia=0;
         for(const par of pares){const a=Math.max(inicioDia,Number(par.entrada.timestamp)),b=Math.min(finDia,Number(par.salida.timestamp));if(b>a)totalDia+=paternidadExtraEntre(a,b);}
-        paternidadDiasCalculados[dia]=totalDia;paternidadExtraMs[dia]=totalDia;
+        const previo=paternidadDiasCalculados[dia],originalMs=previo&&typeof previo==='object'?Number(previo.originalMs)||0:(Number(paternidadExtraMs[dia])||0);
+        paternidadDiasCalculados[dia]={ms:totalDia,originalMs};
+        paternidadExtraMs[dia]=totalDia;
       }
       localStorage.setItem('controlPaternidadDiasCalculados_v1',JSON.stringify(paternidadDiasCalculados));
       localStorage.setItem(PATERNIDAD_EXTRA_KEY,JSON.stringify(paternidadExtraMs));scheduleBackupUpdate();renderPaternidadExtra();
