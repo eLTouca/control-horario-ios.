@@ -2510,6 +2510,11 @@
           <div class="stat-card"><div class="value" id="paternidad-extra-total">0,00 h</div><div class="label">Total horas extra</div></div>
           <div class="stat-card"><div class="value" id="paternidad-extra-hoy">0,00 h</div><div class="label">Horas extra hoy</div></div>
         </div>
+        <div class="chart-card" style="margin-top:.75rem">
+          <h3>Horas extra por periodo <span id="paternidad-extra-period-label">Día 21 → día 20</span></h3>
+          <div class="bars muchos-dias" id="paternidad-extra-chart" role="img" aria-label="Horas extra diarias del periodo de Paternidad"></div>
+          <div class="lista-resumen" style="margin:.55rem 0 0"><span>Total del periodo</span><strong id="paternidad-extra-period-total">0 h</strong></div>
+        </div>
         <p class="note" id="paternidad-extra-status" aria-live="polite">Configura tu horario. Para contar horas extra también debe estar activada la zona de trabajo en Ubicación.</p>
       </div>
     </section>
@@ -5761,6 +5766,30 @@
         renderPaternidadExtra();
       }
     }
+    function renderGraficaPaternidadExtra(desde,hasta,liveMs=0){
+      const chart=document.getElementById('paternidad-extra-chart');
+      const label=document.getElementById('paternidad-extra-period-label');
+      const totalEl=document.getElementById('paternidad-extra-period-total');
+      if(!chart)return;
+      const inicio=new Date(desde+'T12:00:00'),fin=new Date(hasta+'T12:00:00');
+      const dias=Math.max(1,Math.round((fin-inicio)/86400000)+1);
+      const valores=[];let total=0,max=0;
+      for(let i=0;i<dias;i++){
+        const d=new Date(inicio);d.setDate(d.getDate()+i);
+        const iso=hoyFecha(d);
+        let ms=Math.max(0,Number(paternidadExtraMs[iso])||0);
+        if(iso===hoy())ms+=liveMs;
+        const horas=minutosToHorasExtraEnteras(ms/60000);
+        valores.push({fecha:iso,dia:d.toLocaleDateString('es-ES',{weekday:'short'}).replace('.',''),horas});
+        total+=horas;max=Math.max(max,horas);
+      }
+      chart.innerHTML=valores.map(v=>{
+        const altura=v.horas>0?Math.max(3,v.horas/Math.max(1,max)*82):2;
+        return '<div class="bar-col" title="'+formatFecha(v.fecha)+': '+formatNum(v.horas,0)+' h"><div class="bar'+(v.horas>=max&&v.horas>0?' alto':'')+'" style="height:'+altura+'%"></div><span class="bar-label">'+v.dia.slice(0,1)+'</span><span class="bar-val">'+(v.horas>0?formatNum(v.horas,0):'')+'</span></div>';
+      }).join('');
+      if(label)label.textContent=formatFecha(desde)+' → '+formatFecha(hasta);
+      if(totalEl)totalEl.textContent=formatNum(total,0)+' h';
+    }
     function renderPaternidadExtra(){
       const fechaRef=paternidadStart||hoy(),reduccionRef=Math.max(0,Number(paternidadHoras[fechaRef])||0);
       const entradaRef=paternidadMinutosHora(paternidadHorario.inicio),salidaRef=paternidadMinutosHora(paternidadHorario.fin);
@@ -5777,6 +5806,8 @@
       const totalEl=document.getElementById('paternidad-extra-total'),hoyEl=document.getElementById('paternidad-extra-hoy'),status=document.getElementById('paternidad-extra-status');
       if(totalEl)totalEl.textContent=formatNum(total+hoyHoras-minutosToHorasExtraEnteras((Number(paternidadExtraMs[hoy()])||0)/60000),0)+' h';
       if(hoyEl)hoyEl.textContent=formatNum(hoyHoras,0)+' h';
+      const periodo=getPeriodo20();
+      renderGraficaPaternidadExtra(periodo.desde,periodo.hasta,liveMs);
       if(status){
         const g=config.geo||{};
         status.textContent=!g.activo?'Activa y guarda la zona de trabajo en Ubicación para iniciar el control automático.':(g.lat==null||g.lng==null?'Configura primero la ubicación del centro de trabajo.':(geoState.inside?'Dentro de la zona: control automático activo.':'Esperando la entrada en la zona de trabajo.'));
