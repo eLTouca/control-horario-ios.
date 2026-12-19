@@ -6052,7 +6052,7 @@
 
     function construirInformePaternidad(){
       const hoyInforme=hoy();
-      const fechasRegistradas=[...Object.keys(paternidadHoras||{}),...Object.keys(paternidadExtraMs||{})].filter(f=>/^\\d{4}-\\d{2}-\\d{2}$/.test(f)).sort();
+      const fechasRegistradas=[...Object.keys(paternidadHoras||{}),...Object.keys(paternidadExtraMs||{})].filter(f=>/^\d{4}-\d{2}-\d{2}$/.test(f)).sort();
       const primerDiaMes=hoyInforme.slice(0,8)+'01';
       const desde=paternidadInformeDesde?.value||(fechasRegistradas[0]||primerDiaMes);
       const hasta=paternidadInformeHasta?.value||hoyInforme;
@@ -6218,6 +6218,34 @@
         }
         if (destino) destino.scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
+    })();
+  </script>
+
+
+  <script>
+    // Manejador independiente para que un error en otro bloque no deje el botón inactivo.
+    (function(){
+      const boton=document.getElementById('paternidad-generar-informe');
+      if(!boton)return;
+      boton.addEventListener('click',function(ev){
+        ev.preventDefault();ev.stopImmediatePropagation();
+        try{
+          if(typeof construirInformePaternidad!=='function'){toast('No se pudo iniciar el generador del informe. Cierra y vuelve a abrir la app.');return;}
+          const result=construirInformePaternidad();
+          if(!result||!result.doc){toast('No se ha podido crear el informe. Revisa las fechas e inténtalo de nuevo.');return;}
+          if(pdfPendiente?.url)URL.revokeObjectURL(pdfPendiente.url);
+          const url=URL.createObjectURL(result.doc.output('blob'));
+          pdfPendiente={doc:result.doc,nombreArchivo:result.nombreArchivo,url};
+          const frame=document.getElementById('pdf-preview-frame'),box=document.getElementById('pdf-preview-box');
+          if(frame)frame.src=url+'#zoom=page-width';
+          if(box){box.classList.add('visible');box.scrollIntoView({behavior:'smooth',block:'start'});}
+          if(typeof enviarPdfAIOS==='function')enviarPdfAIOS(result.doc,result.nombreArchivo,'preview');
+          toast('Informe de Paternidad listo para revisar y guardar');
+        }catch(error){
+          console.error('Error generando informe de Paternidad:',error);
+          toast('Error al generar el informe: '+(error?.message||'error inesperado'));
+        }
+      },true);
     })();
   </script>
 
