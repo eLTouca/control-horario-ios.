@@ -2501,6 +2501,11 @@
           <div class="form-group"><label for="paternidad-horario-inicio">Entrada habitual</label><input id="paternidad-horario-inicio" type="time" value="07:00"></div>
           <div class="form-group"><label for="paternidad-horario-fin">Salida habitual</label><input id="paternidad-horario-fin" type="time" value="15:00"></div>
         </div>
+        <div class="stat-card" style="margin-top:.5rem;text-align:center">
+          <div class="label" id="paternidad-salida-label">Salida prevista</div>
+          <div class="value" id="paternidad-salida-calculada">15:00</div>
+          <div class="note" id="paternidad-salida-detalle">Se ajusta automáticamente según las horas de reducción guardadas.</div>
+        </div>
         <div class="stats" style="grid-template-columns:repeat(2,minmax(0,1fr));margin:.65rem 0;">
           <div class="stat-card"><div class="value" id="paternidad-extra-total">0,00 h</div><div class="label">Total horas extra</div></div>
           <div class="stat-card"><div class="value" id="paternidad-extra-hoy">0,00 h</div><div class="label">Horas extra hoy</div></div>
@@ -5757,6 +5762,15 @@
       }
     }
     function renderPaternidadExtra(){
+      const fechaRef=paternidadStart||hoy(),reduccionRef=Math.max(0,Number(paternidadHoras[fechaRef])||0);
+      const entradaRef=paternidadMinutosHora(paternidadHorario.inicio),salidaRef=paternidadMinutosHora(paternidadHorario.fin);
+      const finRef=salidaRef>=entradaRef?salidaRef:salidaRef+1440;
+      const salidaCalculada=Math.max(entradaRef,finRef-reduccionRef);
+      const salidaTexto=String(Math.floor(salidaCalculada/60)%24).padStart(2,'0')+':'+String(salidaCalculada%60).padStart(2,'0');
+      const salidaEl=document.getElementById('paternidad-salida-calculada'),salidaLabel=document.getElementById('paternidad-salida-label'),salidaDetalle=document.getElementById('paternidad-salida-detalle');
+      if(salidaEl)salidaEl.textContent=salidaTexto;
+      if(salidaLabel)salidaLabel.textContent=fechaRef===hoy()?'Salida prevista hoy':'Salida prevista · '+formatFecha(fechaRef);
+      if(salidaDetalle)salidaDetalle.textContent=reduccionRef>0?'Reducción guardada: '+formatNum(reduccionRef,1)+' h. La salida se adelanta automáticamente.': 'Sin reducción guardada para este día: se mantiene el horario habitual.';
       const liveMs=geoState.inside&&paternidadExtraLastTick!=null?paternidadExtraEntre(paternidadExtraLastTick,Date.now()):0;
       const total=Object.entries(paternidadExtraMs).reduce((a,[fecha,ms])=>a+minutosToHorasExtraEnteras(Math.max(0,Number(ms)||0)/60000),0);
       const hoyHoras=minutosToHorasExtraEnteras(((Number(paternidadExtraMs[hoy()])||0)+liveMs)/60000);
@@ -5800,13 +5814,14 @@
         const date=b.dataset.paternidadDate;
         if(!paternidadStart||paternidadEnd||date<paternidadStart){paternidadStart=date;paternidadEnd='';}else paternidadEnd=date;
         if(paternidadStart&&!paternidadEnd)paternidadInput.value=String(Number(paternidadHoras[paternidadStart])||8);
-        renderPaternidad();document.getElementById('paternidad-save').disabled=!paternidadStart;
+        renderPaternidad();renderPaternidadExtra();document.getElementById('paternidad-save').disabled=!paternidadStart;
         document.getElementById('paternidad-note').textContent=paternidadEnd?'Periodo seleccionado: se aplicarán '+(Number(paternidadInput.value)||0)+' h por cada día laborable.':'Día seleccionado. Ajusta las horas y guarda, o selecciona otra fecha para un periodo.';
       }));
       const pending=Math.max(0,paternidadTotalHoras-paternidadTotalUsado());
       document.getElementById('paternidad-horas-pendientes').textContent=formatNum(pending,1)+' h';
       const weeksInput=document.getElementById('paternidad-semanas-manual');
       weeksInput.value=(pending/40).toFixed(2);
+      renderPaternidadExtra();
     }
     function moverPaternidadMes(delta){paternidadMonth.setMonth(paternidadMonth.getMonth()+delta);renderPaternidad();}
     document.getElementById('paternidad-semanas-manual').addEventListener('change',e=>{
@@ -5820,7 +5835,7 @@
     });
     document.getElementById('paternidad-prev').addEventListener('click',()=>moverPaternidadMes(-1));
     document.getElementById('paternidad-next').addEventListener('click',()=>moverPaternidadMes(1));
-    document.getElementById('paternidad-clear').addEventListener('click',()=>{paternidadStart='';paternidadEnd='';paternidadInput.value='8';document.getElementById('paternidad-save').disabled=true;document.getElementById('paternidad-note').textContent='Selección limpiada. Selecciona un día o un periodo.';renderPaternidad();});
+    document.getElementById('paternidad-clear').addEventListener('click',()=>{paternidadStart='';paternidadEnd='';paternidadInput.value='8';document.getElementById('paternidad-save').disabled=true;document.getElementById('paternidad-note').textContent='Selección limpiada. Selecciona un día o un periodo.';renderPaternidad();renderPaternidadExtra();});
     document.getElementById('paternidad-save').addEventListener('click',()=>{
       if(!paternidadStart)return;const hours=Math.max(0,Math.min(8,Number(paternidadInput.value)||0));
       const end=paternidadEnd||paternidadStart;let saved=0,removed=0;
