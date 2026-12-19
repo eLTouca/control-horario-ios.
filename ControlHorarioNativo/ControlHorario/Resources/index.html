@@ -5902,7 +5902,10 @@
         const date=b.dataset.paternidadDate;
         if(!paternidadStart||paternidadEnd||date<paternidadStart){paternidadStart=date;paternidadEnd='';}else paternidadEnd=date;
         if(paternidadStart&&!paternidadEnd)paternidadInput.value=String(Number(paternidadHoras[paternidadStart])||8);
-        renderPaternidad();renderPaternidadExtra();document.getElementById('paternidad-save').disabled=!paternidadStart;
+        const saveButton=document.getElementById('paternidad-save');
+        if(saveButton){saveButton.disabled=false;saveButton.removeAttribute('disabled');}
+        renderPaternidad();renderPaternidadExtra();
+        if(saveButton){saveButton.disabled=false;saveButton.removeAttribute('disabled');}
         document.getElementById('paternidad-note').textContent=paternidadEnd?'Periodo seleccionado: se aplicarán '+(Number(paternidadInput.value)||0)+' h por cada día laborable.':'Día seleccionado. Ajusta las horas y guarda, o selecciona otra fecha para un periodo.';
       }));
       const pending=Math.max(0,paternidadTotalHoras-paternidadTotalUsado());
