@@ -5833,7 +5833,7 @@
           if(add>0)paternidadExtraMs[iso]=(Number(paternidadExtraMs[iso])||0)+add;
           cursor=end;
         }
-        if(now-paternidadExtraLastTick>0)localStorage.setItem(PATERNIDAD_EXTRA_KEY,JSON.stringify(paternidadExtraMs));
+        if(now-paternidadExtraLastTick>0){localStorage.setItem(PATERNIDAD_EXTRA_KEY,JSON.stringify(paternidadExtraMs));scheduleBackupUpdate();}
         paternidadExtraLastTick=now;
         renderPaternidadExtra();
       }
@@ -5926,7 +5926,7 @@
       const inicio=document.getElementById('paternidad-horario-inicio'),fin=document.getElementById('paternidad-horario-fin');
       if(!inicio||!fin)return;
       paternidadHorario={inicio:inicio.value||'07:00',fin:fin.value||'15:00'};
-      localStorage.setItem(PATERNIDAD_HORARIO_KEY,JSON.stringify(paternidadHorario));
+      localStorage.setItem(PATERNIDAD_HORARIO_KEY,JSON.stringify(paternidadHorario));scheduleBackupUpdate();
       renderPaternidadExtra();
       toast('Horario de Paternidad guardado');
     }
@@ -5988,7 +5988,7 @@
         if(hours===0){if(Object.prototype.hasOwnProperty.call(paternidadHoras,iso)){delete paternidadHoras[iso];removed++;}}
         else{paternidadHoras[iso]=hours;saved++;}
       }
-      localStorage.setItem(PATERNIDAD_KEY,JSON.stringify(paternidadHoras));paternidadStart='';paternidadEnd='';document.getElementById('paternidad-save').disabled=true;renderPaternidadExtra();
+      localStorage.setItem(PATERNIDAD_KEY,JSON.stringify(paternidadHoras));scheduleBackupUpdate();paternidadStart='';paternidadEnd='';document.getElementById('paternidad-save').disabled=true;renderPaternidadExtra();
       if(hours===0){document.getElementById('paternidad-note').textContent='Permiso eliminado de los días laborables seleccionados.';renderPaternidad();toast(removed+' día(s) de permiso eliminados.');}
       else{document.getElementById('paternidad-note').textContent='Permiso guardado. Puedes seleccionar otro día o periodo.';renderPaternidad();toast(saved+' día(s) laborable(s) guardados.');}
     });
