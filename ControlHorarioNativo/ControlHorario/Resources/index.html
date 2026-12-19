@@ -2482,17 +2482,35 @@
         <div class="stat-card"><div class="value" id="paternidad-horas-pendientes">400 h</div><div class="label">Horas pendientes</div></div>
         <div class="stat-card"><div class="label">Semanas pendientes (editable)</div><input id="paternidad-semanas-manual" type="number" min="0" max="52" step="0.25" value="10" inputmode="decimal" aria-label="Semanas pendientes de paternidad" style="width:100%;font-size:1.35rem;font-weight:700;text-align:center;border:1px solid var(--border);border-radius:10px;padding:.45rem;background:var(--card);color:var(--text)"></div>
       </div>
-      <div class="progress-card" style="margin-top:.75rem">
-          <div class="progress-heading"><div><div class="eyebrow">HORAS EXTRA</div><h3>Horas realizadas en el periodo</h3></div></div>
-        <div class="form-group" style="margin:.5rem 0 .25rem"><label for="paternidad-extra-period-month">Seleccionar periodo (del día 21 al día 20)</label><input id="paternidad-extra-period-month" type="month" aria-label="Mes de cierre del periodo de horas extra"></div>
-          <div class="progress-content">
-            <div class="progress-ring" id="paternidad-extra-ring" role="img" aria-label="Total de horas extra realizadas en el periodo actual">
-              <div class="progress-ring-center"><strong id="paternidad-extra-period-total">0 h</strong><span>realizadas</span></div>
-            </div>
-            <div class="progress-details"><strong id="paternidad-extra-period-label">Día 21 → día 20</strong><span>Horas extra acumuladas</span><small>Del 21 al 20, según el periodo de Horas</small></div>
+      <div class="periodo-banner" id="paternidad-periodo-banner">
+        <div class="periodo-banner-main">
+          <div class="titulo">Periodo de horas extra · Paternidad</div>
+          <div class="periodo-cycle-row">
+            <button type="button" class="periodo-cycle-btn" id="paternidad-period-prev" aria-label="Periodo anterior" title="Periodo anterior">‹</button>
+            <div class="rango" id="paternidad-period-rango">—</div>
+            <button type="button" class="periodo-cycle-btn" id="paternidad-period-next" aria-label="Periodo siguiente" title="Periodo siguiente">›</button>
           </div>
+          <small style="display:block;margin-top:3px;color:var(--text-secondary);font-size:0.72rem;" id="paternidad-period-ayuda">Consulta las horas extra de cada ciclo</small>
         </div>
-
+        <div class="badge-h" id="paternidad-period-horas">0 h</div>
+      </div>
+      <section class="progress-card">
+        <div class="progress-heading">
+          <div><div class="eyebrow">OBJETIVO DEL PERIODO</div><h3>Tu progreso · Paternidad</h3></div>
+          <label class="goal-control">Objetivo <input id="paternidad-extra-objetivo" type="number" min="1" max="999" step="1" inputmode="numeric" value="40" aria-label="Objetivo de horas extra de Paternidad"></label>
+        </div>
+        <div class="progress-content">
+          <div class="progress-ring" id="paternidad-extra-ring" role="img" aria-label="Progreso de horas extra de Paternidad">
+            <div class="progress-ring-center"><strong id="paternidad-extra-period-total">0 h</strong><span id="paternidad-extra-porcentaje">0 %</span></div>
+          </div>
+          <div class="progress-details"><strong id="paternidad-extra-restantes">40 h</strong><span>para alcanzar tu objetivo</span><small id="paternidad-extra-period-label">Periodo actual</small></div>
+        </div>
+        <div class="mini-stats">
+          <div><strong id="paternidad-extra-semana">0</strong><span>Esta semana</span></div>
+          <div><strong id="paternidad-extra-hoy">0</strong><span>Hoy</span></div>
+          <div><strong id="paternidad-extra-dias">0</strong><span>Días con horas</span></div>
+        </div>
+      </section>
       <div class="card vacation-range-card vacation-calendar-only">
         <div class="vacation-range-tools">
           <div class="vacation-calendar-preview" id="paternidad-calendar-surface" aria-label="Calendario para registrar permiso de paternidad">
@@ -5774,23 +5792,38 @@
     }
     function renderGraficaPaternidadExtra(desde,hasta,liveMs=0){
       const ring=document.getElementById('paternidad-extra-ring');
-      const label=document.getElementById('paternidad-extra-period-label');
       const totalEl=document.getElementById('paternidad-extra-period-total');
-      if(!ring)return;
+      const label=document.getElementById('paternidad-extra-period-label');
+      if(!ring)return 0;
       const inicio=new Date(desde+'T12:00:00'),fin=new Date(hasta+'T12:00:00');
       const dias=Math.max(1,Math.round((fin-inicio)/86400000)+1);
-      let total=0;
+      let total=0,diasConHoras=0;
       for(let i=0;i<dias;i++){
         const d=new Date(inicio);d.setDate(d.getDate()+i);
         const iso=hoyFecha(d);
         let ms=Math.max(0,Number(paternidadExtraMs[iso])||0);
         if(iso===hoy())ms+=liveMs;
-        total+=minutosToHorasExtraEnteras(ms/60000);
+        const horas=minutosToHorasExtraEnteras(ms/60000);
+        total+=horas;
+        if(horas>0)diasConHoras++;
       }
-      if(totalEl)totalEl.textContent=formatNum(total,0)+' h';
-      if(label)label.textContent=formatFecha(desde)+' → '+formatFecha(hasta);
-      ring.setAttribute('aria-label','Total de '+formatNum(total,0)+' horas extra realizadas en el periodo actual');
-      ring.style.setProperty('--progress',total>0?'100%':'0%');
+      const objetivo=Math.max(1,Number(paternidadObjetivoHoras)||40);
+      const pct=Math.round(total/objetivo*100);
+      const put=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value;};
+      put('paternidad-extra-period-total',formatNum(total,0)+' h');
+      put('paternidad-extra-porcentaje',pct+' %');
+      put('paternidad-extra-restantes',formatNum(Math.max(0,objetivo-total),0)+' h');
+      put('paternidad-extra-period-label',formatFecha(desde)+' → '+formatFecha(hasta));
+      put('paternidad-period-rango',formatFecha(desde)+'  →  '+formatFecha(hasta));
+      put('paternidad-period-horas',formatNum(total,0)+' h');
+      put('paternidad-extra-dias',String(diasConHoras));
+      ring.style.setProperty('--progress',Math.min(100,pct)+'%');
+      ring.setAttribute('aria-label','Progreso de '+formatNum(total,0)+' horas extra de Paternidad, '+pct+' por ciento del objetivo');
+      const next=document.getElementById('paternidad-period-next');
+      if(next)next.disabled=paternidadPeriodoOffset>=0;
+      const ayuda=document.getElementById('paternidad-period-ayuda');
+      if(ayuda)ayuda.textContent=paternidadPeriodoOffset===0?'Periodo actual':(paternidadPeriodoOffset<0?'Periodo anterior · consulta su actividad':'Periodo seleccionado');
+      return total;
     }
     function renderPaternidadExtra(){
       const fechaRef=paternidadStart||hoy(),reduccionRef=Math.max(0,Number(paternidadHoras[fechaRef])||0);
@@ -5807,29 +5840,40 @@
       const hoyHoras=minutosToHorasExtraEnteras(((Number(paternidadExtraMs[hoy()])||0)+liveMs)/60000);
       const totalEl=document.getElementById('paternidad-extra-total'),hoyEl=document.getElementById('paternidad-extra-hoy'),status=document.getElementById('paternidad-extra-status');
       if(totalEl)totalEl.textContent=formatNum(total+hoyHoras-minutosToHorasExtraEnteras((Number(paternidadExtraMs[hoy()])||0)/60000),0)+' h';
-      if(hoyEl)hoyEl.textContent=formatNum(hoyHoras,0)+' h';
-      const selectorPeriodo=document.getElementById('paternidad-extra-period-month');
-      if(selectorPeriodo&&!selectorPeriodo.value){
-        const periodoActual=getPeriodo20();
-        selectorPeriodo.value=periodoActual.hasta.slice(0,7);
-      }
-      const periodoMes=selectorPeriodo&&selectorPeriodo.value?selectorPeriodo.value:getPeriodo20().hasta.slice(0,7);
-      const periodo=periodoDeMesCierre(periodoMes);
-      renderGraficaPaternidadExtra(periodo.desde,periodo.hasta,liveMs);
+      if(hoyEl)hoyEl.textContent=formatNum(hoyHoras,0);
+      const periodo=getPeriodo20(paternidadPeriodoOffset);
+      const totalPeriodo=renderGraficaPaternidadExtra(periodo.desde,periodo.hasta,liveMs);
+      const iniSem=getInicioSemana(new Date()),finSem=getFinSemana(new Date());
+      let horasSemana=0;
+      Object.entries(paternidadExtraMs).forEach(([fecha,ms])=>{
+        if(fecha>=hoyFecha(iniSem)&&fecha<=hoyFecha(finSem))horasSemana+=minutosToHorasExtraEnteras(Math.max(0,Number(ms)||0)/60000);
+      });
+      if(hoy()>=hoyFecha(iniSem)&&hoy()<=hoyFecha(finSem))horasSemana+=hoyHoras-minutosToHorasExtraEnteras((Number(paternidadExtraMs[hoy()])||0)/60000);
+      const semanaEl=document.getElementById('paternidad-extra-semana');
+      if(semanaEl)semanaEl.textContent=formatNum(horasSemana,0);
+
       if(status){
         const g=config.geo||{};
         status.textContent=!g.activo?'Activa y guarda la zona de trabajo en Ubicación para iniciar el control automático.':(g.lat==null||g.lng==null?'Configura primero la ubicación del centro de trabajo.':(geoState.inside?'Dentro de la zona: control automático activo.':'Esperando la entrada en la zona de trabajo.'));
       }
     }
-    const paternidadPeriodoSelector=document.getElementById('paternidad-extra-period-month');
-    if(paternidadPeriodoSelector){
-      const periodoInicial=getPeriodo20();
-      paternidadPeriodoSelector.value=periodoInicial.hasta.slice(0,7);
-      paternidadPeriodoSelector.addEventListener('change',()=>{
-        const periodoElegido=periodoDeMesCierre(paternidadPeriodoSelector.value);
-        renderGraficaPaternidadExtra(periodoElegido.desde,periodoElegido.hasta,0);
+    let paternidadPeriodoOffset=0;
+    let paternidadObjetivoHoras=40;
+    try{const guardado=Number(localStorage.getItem('controlPaternidadObjetivoHoras_v1'));if(Number.isFinite(guardado)&&guardado>0)paternidadObjetivoHoras=guardado;}catch(_){}
+    const paternidadObjetivoInput=document.getElementById('paternidad-extra-objetivo');
+    if(paternidadObjetivoInput){
+      paternidadObjetivoInput.value=paternidadObjetivoHoras;
+      paternidadObjetivoInput.addEventListener('change',()=>{
+        paternidadObjetivoHoras=Math.max(1,Math.min(999,Number(paternidadObjetivoInput.value)||40));
+        paternidadObjetivoInput.value=paternidadObjetivoHoras;
+        try{localStorage.setItem('controlPaternidadObjetivoHoras_v1',String(paternidadObjetivoHoras));}catch(_){}
+        renderPaternidadExtra();
       });
     }
+    const paternidadPeriodPrev=document.getElementById('paternidad-period-prev');
+    const paternidadPeriodNext=document.getElementById('paternidad-period-next');
+    if(paternidadPeriodPrev)paternidadPeriodPrev.addEventListener('click',()=>{paternidadPeriodoOffset--;renderPaternidadExtra();});
+    if(paternidadPeriodNext)paternidadPeriodNext.addEventListener('click',()=>{if(paternidadPeriodoOffset<0)paternidadPeriodoOffset++;renderPaternidadExtra();});
     function guardarHorarioPaternidad(){
       const inicio=document.getElementById('paternidad-horario-inicio'),fin=document.getElementById('paternidad-horario-fin');
       if(!inicio||!fin)return;
