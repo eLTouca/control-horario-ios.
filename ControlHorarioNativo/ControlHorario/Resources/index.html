@@ -2482,6 +2482,17 @@
         <div class="stat-card"><div class="value" id="paternidad-horas-pendientes">400 h</div><div class="label">Horas pendientes</div></div>
         <div class="stat-card"><div class="label">Semanas pendientes (editable)</div><input id="paternidad-semanas-manual" type="number" min="0" max="52" step="0.25" value="10" inputmode="decimal" aria-label="Semanas pendientes de paternidad" style="width:100%;font-size:1.35rem;font-weight:700;text-align:center;border:1px solid var(--border);border-radius:10px;padding:.45rem;background:var(--card);color:var(--text)"></div>
       </div>
+      <div class="progress-card" style="margin-top:.75rem">
+          <div class="progress-heading"><div><div class="eyebrow">HORAS EXTRA</div><h3>Horas realizadas en el periodo</h3></div></div>
+        <div class="form-group" style="margin:.5rem 0 .25rem"><label for="paternidad-extra-period-month">Seleccionar periodo (del día 21 al día 20)</label><input id="paternidad-extra-period-month" type="month" aria-label="Mes de cierre del periodo de horas extra"></div>
+          <div class="progress-content">
+            <div class="progress-ring" id="paternidad-extra-ring" role="img" aria-label="Total de horas extra realizadas en el periodo actual">
+              <div class="progress-ring-center"><strong id="paternidad-extra-period-total">0 h</strong><span>realizadas</span></div>
+            </div>
+            <div class="progress-details"><strong id="paternidad-extra-period-label">Día 21 → día 20</strong><span>Horas extra acumuladas</span><small>Del 21 al 20, según el periodo de Horas</small></div>
+          </div>
+        </div>
+
       <div class="card vacation-range-card vacation-calendar-only">
         <div class="vacation-range-tools">
           <div class="vacation-calendar-preview" id="paternidad-calendar-surface" aria-label="Calendario para registrar permiso de paternidad">
@@ -2509,15 +2520,6 @@
         <div class="stats" style="grid-template-columns:repeat(2,minmax(0,1fr));margin:.65rem 0;">
           <div class="stat-card"><div class="value" id="paternidad-extra-total">0,00 h</div><div class="label">Total horas extra</div></div>
           <div class="stat-card"><div class="value" id="paternidad-extra-hoy">0,00 h</div><div class="label">Horas extra hoy</div></div>
-        </div>
-        <div class="progress-card" style="margin-top:.75rem">
-          <div class="progress-heading"><div><div class="eyebrow">PERIODO ACTUAL</div><h3>Horas extra realizadas</h3></div></div>
-          <div class="progress-content">
-            <div class="progress-ring" id="paternidad-extra-ring" role="img" aria-label="Total de horas extra realizadas en el periodo actual">
-              <div class="progress-ring-center"><strong id="paternidad-extra-period-total">0 h</strong><span>realizadas</span></div>
-            </div>
-            <div class="progress-details"><strong id="paternidad-extra-period-label">Día 21 → día 20</strong><span>Horas extra acumuladas</span><small>Del 21 al 20, según el periodo de Horas</small></div>
-          </div>
         </div>
         <p class="note" id="paternidad-extra-status" aria-live="polite">Configura tu horario. Para contar horas extra también debe estar activada la zona de trabajo en Ubicación.</p>
       </div>
@@ -5806,12 +5808,27 @@
       const totalEl=document.getElementById('paternidad-extra-total'),hoyEl=document.getElementById('paternidad-extra-hoy'),status=document.getElementById('paternidad-extra-status');
       if(totalEl)totalEl.textContent=formatNum(total+hoyHoras-minutosToHorasExtraEnteras((Number(paternidadExtraMs[hoy()])||0)/60000),0)+' h';
       if(hoyEl)hoyEl.textContent=formatNum(hoyHoras,0)+' h';
-      const periodo=getPeriodo20();
+      const selectorPeriodo=document.getElementById('paternidad-extra-period-month');
+      if(selectorPeriodo&&!selectorPeriodo.value){
+        const periodoActual=getPeriodo20();
+        selectorPeriodo.value=periodoActual.hasta.slice(0,7);
+      }
+      const periodoMes=selectorPeriodo&&selectorPeriodo.value?selectorPeriodo.value:getPeriodo20().hasta.slice(0,7);
+      const periodo=periodoDeMesCierre(periodoMes);
       renderGraficaPaternidadExtra(periodo.desde,periodo.hasta,liveMs);
       if(status){
         const g=config.geo||{};
         status.textContent=!g.activo?'Activa y guarda la zona de trabajo en Ubicación para iniciar el control automático.':(g.lat==null||g.lng==null?'Configura primero la ubicación del centro de trabajo.':(geoState.inside?'Dentro de la zona: control automático activo.':'Esperando la entrada en la zona de trabajo.'));
       }
+    }
+    const paternidadPeriodoSelector=document.getElementById('paternidad-extra-period-month');
+    if(paternidadPeriodoSelector){
+      const periodoInicial=getPeriodo20();
+      paternidadPeriodoSelector.value=periodoInicial.hasta.slice(0,7);
+      paternidadPeriodoSelector.addEventListener('change',()=>{
+        const periodoElegido=periodoDeMesCierre(paternidadPeriodoSelector.value);
+        renderGraficaPaternidadExtra(periodoElegido.desde,periodoElegido.hasta,0);
+      });
     }
     function guardarHorarioPaternidad(){
       const inicio=document.getElementById('paternidad-horario-inicio'),fin=document.getElementById('paternidad-horario-fin');
