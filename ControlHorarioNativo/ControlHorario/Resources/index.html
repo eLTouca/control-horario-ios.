@@ -5980,6 +5980,31 @@
     document.getElementById('paternidad-horario-fin').addEventListener('change',guardarHorarioPaternidad);
     let paternidadTotalHoras=400;try{const cfg=JSON.parse(localStorage.getItem(PATERNIDAD_CONFIG_KEY)||'{}');if(Number.isFinite(Number(cfg.totalHoras))&&Number(cfg.totalHoras)>=0)paternidadTotalHoras=Number(cfg.totalHoras);}catch(_){}
     let paternidadHoras={};try{paternidadHoras=JSON.parse(localStorage.getItem(PATERNIDAD_KEY)||'{}')||{};}catch(_){paternidadHoras={};}
+    // Carga única del calendario acordado para 2027. Se comporta como Guardar permiso:
+    // registra solo lunes-viernes, omite vacaciones y festivos de Cambados, y conserva
+    // cualquier dato que el usuario ya hubiera introducido manualmente.
+    (function aplicarPlanPaternidadCambados2027(){
+      const marker='controlPaternidadPlanCambados2027_v1';
+      if(localStorage.getItem(marker)==='1')return;
+      const festivos=new Set(['2027-02-09','2027-03-19','2027-03-25','2027-03-26','2027-05-17','2027-07-16']);
+      const tramos=[
+        {desde:'2027-02-01',hasta:'2027-03-05',horas:2},
+        {desde:'2027-03-29',hasta:'2027-06-11',horas:2},
+        {desde:'2027-06-14',hasta:'2027-08-01',horas:8}
+      ];
+      let añadidos=0;
+      tramos.forEach(tramo=>{
+        for(let d=new Date(tramo.desde+'T12:00:00'),fin=new Date(tramo.hasta+'T12:00:00');d<=fin;d.setDate(d.getDate()+1)){
+          if(d.getDay()===0||d.getDay()===6)continue;
+          const iso=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+          if(festivos.has(iso)||Object.prototype.hasOwnProperty.call(paternidadHoras,iso))continue;
+          paternidadHoras[iso]=tramo.horas;añadidos++;
+        }
+      });
+      localStorage.setItem(PATERNIDAD_KEY,JSON.stringify(paternidadHoras));
+      localStorage.setItem(marker,'1');
+      if(añadidos>0)scheduleBackupUpdate();
+    })();
     let paternidadMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1),paternidadStart='',paternidadEnd='';
     const paternidadInput=document.getElementById('paternidad-horas-dia');
     function paternidadTotalUsado(){return Object.values(paternidadHoras).reduce((n,v)=>n+Math.max(0,Number(v)||0),0);}
