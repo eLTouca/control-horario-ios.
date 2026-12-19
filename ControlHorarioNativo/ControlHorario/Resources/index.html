@@ -5216,7 +5216,14 @@
     });
 
     document.getElementById('btn-exportar').addEventListener('click', () => {
-      const data = JSON.stringify({ registros, config, asistencias }, null, 2);
+      const data = JSON.stringify({ registros, config, asistencias, paternidad: {
+        horas: localStorage.getItem('controlPaternidadHoras_v1'),
+        config: localStorage.getItem('controlPaternidadConfig_v1'),
+        extraMs: localStorage.getItem('controlPaternidadHorasExtra_v1'),
+        horario: localStorage.getItem('controlPaternidadHorario_v1'),
+        eventos: localStorage.getItem('controlPaternidadEventos_v1'),
+        objetivo: localStorage.getItem('controlPaternidadObjetivoHoras_v1')
+      } }, null, 2);
       if (window.webkit?.messageHandlers?.backup) {
         window.webkit.messageHandlers.backup.postMessage({ action: 'confirm', data });
         return;
